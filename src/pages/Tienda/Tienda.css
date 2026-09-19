@@ -165,10 +165,23 @@
   border-radius: 9999px;
   padding: 6px 16px 6px 6px;
   font-size: 14px;
+  font-family: inherit;
+  font-weight: 500;
   letter-spacing: -0.017em;
   color: var(--shop-ink);
   box-shadow: rgba(0, 0, 0, 0.06) 0px 2px 8px 0px;
   cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.shop__pill:hover {
+  transform: translateY(-1px);
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px 0px;
+}
+
+.shop__pill--activa {
+  border-color: currentColor;
+  font-weight: 600;
 }
 
 .shop__pill-icono {
@@ -179,10 +192,58 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.15s, color 0.15s;
 }
 
 .shop__pill-icono svg {
   color: #fff;
+}
+
+/* Barra de estado del filtro (búsqueda y/o categoría activa) */
+.shop__filtro-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--shop-white);
+  border: 1px solid var(--shop-border);
+  border-radius: 9999px;
+  padding: 10px 10px 10px 20px;
+  margin-top: 32px;
+  font-size: 13.5px;
+  color: var(--shop-muted);
+}
+
+.shop__filtro-info strong {
+  color: var(--shop-ink);
+}
+
+.shop__filtro-limpiar {
+  flex-shrink: 0;
+  background: var(--shop-canvas);
+  border: none;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--shop-ink);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.shop__filtro-limpiar:hover {
+  background: var(--shop-border);
+}
+
+.shop__vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 64px 20px;
+  color: var(--shop-muted);
+  text-align: center;
 }
 
 /* Secciones de producto */
@@ -215,6 +276,18 @@
   border-radius: 28px;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
   padding: 8px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.12s ease-out, box-shadow 0.2s ease;
+}
+
+/* Tarjeta "activada" con un click: se agranda un poco y queda por encima de
+   las vecinas para que el tilt 3D no se tape con las tarjetas de al lado. */
+.shop-card--activa {
+  position: relative;
+  z-index: 5;
+  box-shadow: rgba(0, 0, 0, 0.22) 0px 16px 30px -8px, rgba(0, 0, 0, 0.12) 0px 4px 10px -2px;
 }
 
 .shop-card__image {
@@ -224,6 +297,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.shop-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  box-sizing: border-box;
 }
 
 .shop-card__nombre {
@@ -241,6 +323,23 @@
 
 .shop-card--agotado {
   opacity: 0.55;
+}
+
+/* Resaltado momentáneo al llegar desde el buscador (Enter / flecha) */
+.shop-card--resaltada {
+  animation: shop-card-resaltado 1.6s ease-out;
+}
+
+@keyframes shop-card-resaltado {
+  0% {
+    box-shadow: 0 0 0 0 rgba(84, 51, 235, 0.55), rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(84, 51, 235, 0), rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
+  }
+  100% {
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
+  }
 }
 
 .shop-card__badge {

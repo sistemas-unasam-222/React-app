@@ -1,3 +1,4 @@
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   IconUserCircle,
@@ -46,24 +47,24 @@ const ICONO_POR_CATEGORIA = Object.fromEntries(
 // 'Disponible', 'Agotado' o 'Deshabilitado' — los deshabilitados nunca se
 // muestran en la tienda pública (se filtran más abajo).
 const PRODUCTOS = [
-  { idProducto: 'P0008', nombre: 'Parlante JBL GO4', precioVenta: 69.99, stock: 25, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible' },
-  { idProducto: 'P0031', nombre: 'Audífono T11 Movisum', precioVenta: 24.99, stock: 50, categoria: 'Audio', calidad: 'Gama Baja', estado: 'Disponible' },
-  { idProducto: 'P0012', nombre: 'Parlante JBL Charge5', precioVenta: 99.99, stock: 0, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Agotado' },
-  { idProducto: 'P0043', nombre: 'Audífono Enjoy P1 Movisum', precioVenta: 44.99, stock: 20, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible' },
+  { idProducto: 'P0008', nombre: 'Parlante JBL GO4', precioVenta: 69.99, stock: 25, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/parlante-jbl-go4.webp' },
+  { idProducto: 'P0031', nombre: 'Audífono T11 Movisum', precioVenta: 24.99, stock: 50, categoria: 'Audio', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/reloj-digital-bossney.webp' },
+  { idProducto: 'P0012', nombre: 'Parlante JBL Charge5', precioVenta: 99.99, stock: 0, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Agotado', imagen: '/img/productos/cargador-tronic-5v2a.webp' },
+  { idProducto: 'P0043', nombre: 'Audífono Enjoy P1 Movisum', precioVenta: 44.99, stock: 20, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/audifono-t11-movisum.webp' },
 
-  { idProducto: 'P0079', nombre: 'Cargador Samsung 45W TC', precioVenta: 24.99, stock: 50, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible' },
-  { idProducto: 'P0061', nombre: 'Cargador 5V-2A Tronic', precioVenta: 9.99, stock: 100, categoria: 'Carga eléctrica', calidad: 'Gama Baja', estado: 'Disponible' },
-  { idProducto: 'P0080', nombre: 'Cargador Tranyoo 120W TC', precioVenta: 29.99, stock: 40, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible' },
+  { idProducto: 'P0079', nombre: 'Cargador Samsung 45W TC', precioVenta: 24.99, stock: 50, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/cargador-samsung-45w.webp' },
+  { idProducto: 'P0061', nombre: 'Cargador 5V-2A Tronic', precioVenta: 9.99, stock: 100, categoria: 'Carga eléctrica', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/parlante-jbl-charge5.webp' },
+  { idProducto: 'P0080', nombre: 'Cargador Tranyoo 120W TC', precioVenta: 29.99, stock: 40, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/audifono-enjoy-p1-movisum.webp' },
 
-  { idProducto: 'P0089', nombre: 'USB Kingston 32 GB', precioVenta: 15.99, stock: 80, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible' },
-  { idProducto: 'P0100', nombre: 'Memoria USB Kingston 64 GB', precioVenta: 25.99, stock: 70, categoria: 'Conectividad', calidad: 'Gama Alta', estado: 'Disponible' },
-  { idProducto: 'P0092', nombre: 'USB SanDisk 16 GB', precioVenta: 13.99, stock: 90, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible' },
+  { idProducto: 'P0089', nombre: 'USB Kingston 32 GB', precioVenta: 15.99, stock: 80, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/cable-auxiliar-romax.webp' },
+  { idProducto: 'P0100', nombre: 'Memoria USB Kingston 64 GB', precioVenta: 25.99, stock: 70, categoria: 'Conectividad', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/usb-kingston-64gb.webp' },
+  { idProducto: 'P0092', nombre: 'USB SanDisk 16 GB', precioVenta: 13.99, stock: 90, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/usb-kingston-32gb.webp' },
 
-  { idProducto: 'P0103', nombre: 'Cable auxiliar TSC0044 Romax', precioVenta: 9.99, stock: 100, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Disponible' },
-  { idProducto: 'P0110', nombre: 'Receptor bluetooth TAV0032', precioVenta: 15.99, stock: 200, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible' },
-  { idProducto: 'P0112', nombre: 'Reloj digital BS-K2558 Bossney', precioVenta: 35.50, stock: 50, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible' },
+  { idProducto: 'P0103', nombre: 'Cable auxiliar TSC0044 Romax', precioVenta: 9.99, stock: 100, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/dvd-player-lidimi.webp' },
+  { idProducto: 'P0110', nombre: 'Receptor bluetooth TAV0032', precioVenta: 15.99, stock: 200, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/receptor-bluetooth-tav0032.webp' },
+  { idProducto: 'P0112', nombre: 'Reloj digital BS-K2558 Bossney', precioVenta: 35.50, stock: 50, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/cargador-tranyoo-120w.webp' },
 
-  { idProducto: 'P0113', nombre: 'DVD player LD-D5213HD Lidimi', precioVenta: 60.00, stock: 30, categoria: 'Imagen y video', calidad: 'Gama Alta', estado: 'Disponible' },
+  { idProducto: 'P0113', nombre: 'DVD player LD-D5213HD Lidimi', precioVenta: 60.00, stock: 30, categoria: 'Imagen y video', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/usb-sandisk-16gb.webp' },
 
   // Ejemplo de producto deshabilitado: nunca aparece en la tienda pública.
   { idProducto: 'P0999', nombre: 'Producto descontinuado', precioVenta: 19.99, stock: 5, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Deshabilitado' },
@@ -71,6 +72,16 @@ const PRODUCTOS = [
 
 function formatearPrecio(precio) {
   return `S/ ${precio.toFixed(2)}`;
+}
+
+// Quita tildes/diacríticos para que la búsqueda encuentre "audifono" aunque
+// el nombre real diga "Audífono" (y viceversa).
+function normalizar(texto) {
+  return texto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 // Agrupa los productos visibles (no deshabilitados) por categoría,
@@ -83,13 +94,54 @@ function agruparPorCategoria(productos) {
   })).filter((grupo) => grupo.productos.length > 0);
 }
 
-function TarjetaProducto({ producto, onAgregar }) {
-  const { nombre, precioVenta, calidad, estado } = producto;
+function TarjetaProducto({ producto, onAgregar, resaltada }) {
+  const { idProducto, nombre, precioVenta, calidad, estado, imagen } = producto;
   const agotado = estado === 'Agotado';
+
+  // Hover = "activa" la tarjeta (se agranda un poco) y, mientras el mouse
+  // se mueve por encima, se inclina siguiendo el cursor (efecto tilt 3D,
+  // tipo carta coleccionable). Al sacar el mouse, vuelve a su lugar.
+  const [activa, setActiva] = useState(false);
+  const [tilt, setTilt] = useState({ rotX: 0, rotY: 0 });
+
+  function manejarEntrada() {
+    setActiva(true);
+  }
+
+  function manejarMovimiento(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    setTilt({
+      rotY: (px - 0.5) * 16,
+      rotX: -(py - 0.5) * 16,
+    });
+  }
+
+  function manejarSalida() {
+    setActiva(false);
+    setTilt({ rotX: 0, rotY: 0 });
+  }
+
   return (
-    <div className={`shop-card ${agotado ? 'shop-card--agotado' : ''}`}>
+    <div
+      id={`producto-${idProducto}`}
+      className={`shop-card ${agotado ? 'shop-card--agotado' : ''} ${resaltada ? 'shop-card--resaltada' : ''} ${activa ? 'shop-card--activa' : ''}`}
+      style={
+        activa
+          ? { transform: `perspective(700px) scale(1.07) rotateX(${tilt.rotX}deg) rotateY(${tilt.rotY}deg)` }
+          : undefined
+      }
+      onMouseEnter={manejarEntrada}
+      onMouseMove={manejarMovimiento}
+      onMouseLeave={manejarSalida}
+    >
       <div className="shop-card__image">
-        <IconBox size={40} />
+        {imagen ? (
+          <img src={imagen} alt={nombre} loading="lazy" />
+        ) : (
+          <IconBox size={40} />
+        )}
         {agotado && <span className="shop-card__badge">Agotado</span>}
         {!agotado && (
           <button
@@ -111,7 +163,7 @@ function TarjetaProducto({ producto, onAgregar }) {
   );
 }
 
-function SeccionProductos({ titulo, productos, onAgregar }) {
+function SeccionProductos({ titulo, productos, onAgregar, idResaltado }) {
   return (
     <section className="shop-section">
       <div className="shop-section__header">
@@ -120,7 +172,12 @@ function SeccionProductos({ titulo, productos, onAgregar }) {
       </div>
       <div className="shop-grid">
         {productos.map((producto) => (
-          <TarjetaProducto key={producto.idProducto} producto={producto} onAgregar={onAgregar} />
+          <TarjetaProducto
+            key={producto.idProducto}
+            producto={producto}
+            onAgregar={onAgregar}
+            resaltada={producto.idProducto === idResaltado}
+          />
         ))}
       </div>
     </section>
@@ -128,11 +185,55 @@ function SeccionProductos({ titulo, productos, onAgregar }) {
 }
 
 function Tienda() {
-  const secciones = agruparPorCategoria(PRODUCTOS);
+  const [busqueda, setBusqueda] = useState('');
+  const [categoriaActiva, setCategoriaActiva] = useState(null);
+  const [idResaltado, setIdResaltado] = useState(null);
+  const temporizadorResaltado = useRef(null);
+
   const destacados = PRODUCTOS.filter((p) => p.estado === 'Disponible').slice(0, 3);
+
+  // Filtro en tiempo real: por texto (nombre, sin tildes) y por categoría
+  // activa (si se hizo click en una de las píldoras). Ambos se combinan.
+  const productosFiltrados = useMemo(() => {
+    const termino = normalizar(busqueda);
+    return PRODUCTOS.filter((producto) => {
+      if (categoriaActiva && producto.categoria !== categoriaActiva) return false;
+      if (termino && !normalizar(producto.nombre).includes(termino)) return false;
+      return true;
+    });
+  }, [busqueda, categoriaActiva]);
+
+  const secciones = agruparPorCategoria(productosFiltrados);
+  const hayFiltroActivo = busqueda.trim() !== '' || categoriaActiva !== null;
 
   function manejarAgregar(producto) {
     agregarAlCarrito(producto);
+  }
+
+  function manejarClickCategoria(nombre) {
+    // Click de nuevo sobre la misma categoría = la desactiva (toggle)
+    setCategoriaActiva((actual) => (actual === nombre ? null : nombre));
+    document.getElementById('shop-catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function limpiarFiltros() {
+    setBusqueda('');
+    setCategoriaActiva(null);
+  }
+
+  // Enter en el buscador (o click en la flechita) = ir directo al primer
+  // resultado: scroll hasta su tarjeta y un resaltado momentáneo.
+  function manejarBuscar(event) {
+    event.preventDefault();
+    const primerResultado = productosFiltrados[0];
+    if (!primerResultado) return;
+
+    const elemento = document.getElementById(`producto-${primerResultado.idProducto}`);
+    elemento?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    setIdResaltado(primerResultado.idProducto);
+    window.clearTimeout(temporizadorResaltado.current);
+    temporizadorResaltado.current = window.setTimeout(() => setIdResaltado(null), 1600);
   }
 
   return (
@@ -154,7 +255,11 @@ function Tienda() {
               return (
                 <div className={`shop__hero-card shop__hero-card--${indice}`} key={producto.idProducto}>
                   <div className="shop-card__image" style={{ background: `${color}14` }}>
-                    <Icono size={48} style={{ color }} />
+                    {producto.imagen ? (
+                      <img src={producto.imagen} alt={producto.nombre} loading="lazy" />
+                    ) : (
+                      <Icono size={48} style={{ color }} />
+                    )}
                   </div>
                   <p className="shop-card__nombre">{producto.nombre}</p>
                   <p className="shop-card__precio">{formatearPrecio(producto.precioVenta)}</p>
@@ -167,33 +272,75 @@ function Tienda() {
             MS Cristian<span>.</span>
           </h1>
 
-          <form className="shop__search" onSubmit={(event) => event.preventDefault()}>
-            <input type="text" placeholder="¿Qué estás buscando hoy?" />
+          <form className="shop__search" onSubmit={manejarBuscar}>
+            <input
+              type="text"
+              placeholder="¿Qué estás buscando hoy?"
+              value={busqueda}
+              onChange={(event) => setBusqueda(event.target.value)}
+            />
             <button type="submit" aria-label="Buscar">
               <IconArrowRight size={18} />
             </button>
           </form>
 
           <div className="shop__categorias">
-            {CATEGORIAS.map(({ nombre, icono: Icono, color }) => (
-              <button type="button" className="shop__pill" key={nombre}>
-                <span className="shop__pill-icono" style={{ color }}>
-                  <Icono size={16} />
-                </span>
-                {nombre}
-              </button>
-            ))}
+            {CATEGORIAS.map(({ nombre, icono: Icono, color }) => {
+              const activa = categoriaActiva === nombre;
+              return (
+                <button
+                  type="button"
+                  className={`shop__pill ${activa ? 'shop__pill--activa' : ''}`}
+                  key={nombre}
+                  onClick={() => manejarClickCategoria(nombre)}
+                  aria-pressed={activa}
+                >
+                  <span
+                    className="shop__pill-icono"
+                    style={activa ? { background: color, color: '#fff' } : { color }}
+                  >
+                    <Icono size={16} />
+                  </span>
+                  {nombre}
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {secciones.map(({ categoria, productos }) => (
-          <SeccionProductos
-            key={categoria}
-            titulo={categoria}
-            productos={productos}
-            onAgregar={manejarAgregar}
-          />
-        ))}
+        <div id="shop-catalogo">
+          {hayFiltroActivo && (
+            <div className="shop__filtro-info">
+              <span>
+                {productosFiltrados.length === 0
+                  ? 'No encontramos productos con ese filtro.'
+                  : `${productosFiltrados.length} producto${productosFiltrados.length === 1 ? '' : 's'} encontrado${productosFiltrados.length === 1 ? '' : 's'}`}
+                {categoriaActiva && <> en <strong>{categoriaActiva}</strong></>}
+                {busqueda.trim() && <> para "<strong>{busqueda.trim()}</strong>"</>}
+              </span>
+              <button type="button" className="shop__filtro-limpiar" onClick={limpiarFiltros}>
+                Limpiar filtro
+              </button>
+            </div>
+          )}
+
+          {secciones.map(({ categoria, productos }) => (
+            <SeccionProductos
+              key={categoria}
+              titulo={categoria}
+              productos={productos}
+              onAgregar={manejarAgregar}
+              idResaltado={idResaltado}
+            />
+          ))}
+
+          {hayFiltroActivo && secciones.length === 0 && (
+            <div className="shop__vacio">
+              <IconBox size={32} />
+              <p>No hay productos que coincidan con tu búsqueda.</p>
+            </div>
+          )}
+        </div>
       </main>
     </div>
   );

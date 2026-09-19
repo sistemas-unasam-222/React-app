@@ -28,7 +28,11 @@ function FilaProducto({ item, onCambiarCantidad, onQuitar }) {
   return (
     <div className="carrito-item">
       <div className="carrito-item__imagen">
-        <IconBox size={28} />
+        {item.imagen ? (
+          <img src={item.imagen} alt={item.nombre} loading="lazy" />
+        ) : (
+          <IconBox size={28} />
+        )}
       </div>
 
       <div className="carrito-item__info">

@@ -40,6 +40,7 @@ export function agregarAlCarrito(producto) {
       nombre: producto.nombre,
       precioVenta: producto.precioVenta,
       categoria: producto.categoria,
+      imagen: producto.imagen,
       cantidad: 1,
     });
   }
