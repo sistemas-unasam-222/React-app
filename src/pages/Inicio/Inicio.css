@@ -1,0 +1,58 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+.inicio {
+  height: 100%;
+  min-height: calc(100vh - 64px - 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Tarjeta con borde fino de 1px en vez de sombra, y esquinas de 16px —
+   mismo lenguaje aplicado al Sidebar y al Topbar. */
+.inicio__card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.inicio__logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #e94868, #b91c4c);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+
+.inicio__title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #111827;
+  margin: 0;
+}
+
+.inicio__subtitle {
+  font-size: 16px;
+  color: #6b7280;
+  margin: 6px 0 0;
+}
+
+.inicio__hint {
+  font-size: 14px;
+  color: #9ca3af;
+  margin-top: 10px;
+}

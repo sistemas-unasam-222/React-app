@@ -1,0 +1,89 @@
+/* Barra lateral de navegación — fija al hacer scroll y presente en todas
+   las páginas del lado del cliente (Tienda, Carrito, ...). Usa las
+   variables --shop-* definidas en el contenedor .shop de cada página. */
+.shop__rail {
+  width: 64px;
+  min-width: 64px;
+  background: var(--shop-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+}
+
+.shop__rail-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--shop-ink);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.shop__rail-icon:hover {
+  background: var(--shop-canvas);
+}
+
+.shop__rail-icon:active {
+  transform: scale(0.92);
+}
+
+.shop__rail-icon--active {
+  background: var(--shop-violet);
+  color: #fff;
+}
+
+.shop__rail-icon--active:hover {
+  background: var(--shop-violet);
+}
+
+.shop__rail-icon--carrito {
+  position: relative;
+}
+
+.shop__rail-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: #e8663c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.shop__rail-avatar {
+  margin-top: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--shop-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--shop-ink);
+}
+
+@media (max-width: 560px) {
+  .shop__rail {
+    width: 56px;
+    min-width: 56px;
+  }
+}

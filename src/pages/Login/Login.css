@@ -1,0 +1,336 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+.auth {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1c2536;
+  background-image: linear-gradient(rgba(10, 12, 14, 0.4), rgba(10, 12, 14, 0.4)), url('/img/fondo-login.webp');
+  background-size: cover;
+  background-position: center;
+  font-family: "Poppins", sans-serif;
+  padding: 20px;
+}
+
+.auth__card {
+  position: relative;
+  width: 768px;
+  max-width: 100%;
+  min-height: 480px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+/* Formularios */
+.auth__form {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 44px;
+  text-align: center;
+  transition: transform 0.6s ease-in-out, opacity 0.6s ease-in-out;
+}
+
+.auth__form h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1c2536;
+  margin-bottom: 6px;
+}
+
+.auth__form--ingresar {
+  z-index: 2;
+}
+
+.auth__form--registrar {
+  opacity: 0;
+  z-index: 1;
+}
+
+.auth__card--registro .auth__form--ingresar {
+  transform: translateX(100%);
+  opacity: 0;
+  z-index: 1;
+}
+
+.auth__card--registro .auth__form--registrar {
+  transform: translateX(100%);
+  opacity: 1;
+  z-index: 5;
+}
+
+/* Íconos sociales */
+.auth__social {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0;
+}
+
+.auth__social span {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #d8d3c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1c2536;
+}
+
+.auth__divider {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: #7d766a;
+  text-transform: uppercase;
+  margin: 6px 0;
+}
+
+/* Campos */
+.auth__field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+}
+
+.auth__form input {
+  width: 100%;
+  border: 1.5px solid transparent;
+  outline: none;
+  background: #f3efe7;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: #1c2536;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.auth__form input::placeholder {
+  color: #85806f;
+}
+
+.auth__form input.auth__input--error {
+  border-color: #b3542c;
+  background: #f8ece5;
+}
+
+.auth__error {
+  font-size: 0.72rem;
+  color: #b3542c;
+  text-align: left;
+  padding-left: 4px;
+}
+
+.auth__forgot {
+  font-size: 0.8rem;
+  color: #524c43;
+  text-decoration: underline;
+  margin: 6px 0 4px;
+}
+
+/* Enlace para cambiar de formulario en pantallas angostas (oculto en
+   escritorio, donde ese rol lo cumple el panel deslizante). */
+.auth__switch {
+  display: none;
+  font-size: 0.85rem;
+  color: #524c43;
+  margin-top: 14px;
+}
+
+.auth__switch button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: #1c2536;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Botones */
+.auth__btn {
+  border: none;
+  border-radius: 24px;
+  padding: 12px 40px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 8px;
+  background: #1c2536;
+  color: #fff;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.auth__btn:hover {
+  background: #2a3550;
+}
+
+.auth__btn--ghost {
+  background: transparent;
+  border: 1.5px solid #1c2536;
+  color: #1c2536;
+}
+
+.auth__btn--ghost:hover {
+  background: rgba(28, 37, 54, 0.06);
+}
+
+/* Panel deslizante de bienvenida */
+.auth__overlay-container {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  transition: transform 0.6s ease-in-out;
+  z-index: 100;
+}
+
+.auth__card--registro .auth__overlay-container {
+  transform: translateX(-100%);
+}
+
+.auth__overlay {
+  position: relative;
+  left: -100%;
+  width: 200%;
+  height: 100%;
+  background: #f3efe7;
+  transform: translateX(0);
+  transition: transform 0.6s ease-in-out;
+}
+
+.auth__card--registro .auth__overlay {
+  transform: translateX(50%);
+}
+
+.auth__overlay-panel {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 44px;
+  text-align: center;
+  transition: transform 0.6s ease-in-out;
+}
+
+.auth__overlay-panel::before,
+.auth__overlay-panel::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(28, 37, 54, 0.12);
+  pointer-events: none;
+}
+
+.auth__overlay-panel::before {
+  width: 200px;
+  height: 200px;
+  top: -60px;
+  right: -60px;
+}
+
+.auth__overlay-panel::after {
+  width: 260px;
+  height: 260px;
+  bottom: -90px;
+  left: -90px;
+}
+
+.auth__overlay-panel h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1c2536;
+}
+
+.auth__overlay-panel p {
+  font-size: 0.85rem;
+  color: #524c43;
+  line-height: 1.5;
+  max-width: 260px;
+}
+
+.auth__overlay-panel--left {
+  left: 0;
+  transform: translateX(-20%);
+}
+
+.auth__card--registro .auth__overlay-panel--left {
+  transform: translateX(0);
+}
+
+.auth__overlay-panel--right {
+  right: 0;
+  transform: translateX(0);
+}
+
+.auth__card--registro .auth__overlay-panel--right {
+  transform: translateX(20%);
+}
+
+/* Por debajo de este ancho, la tarjeta deslizante se "desarma": ya no tiene
+   sentido superponer los dos formularios en columnas de 50%, así que se
+   muestra uno solo, a todo el ancho, y se cambia de formulario con el
+   enlace .auth__switch en vez del panel decorativo (que se oculta). */
+@media (max-width: 700px) {
+  .auth__card {
+    width: 100%;
+    min-height: 0;
+  }
+
+  .auth__overlay-container {
+    display: none;
+  }
+
+  .auth__form {
+    position: relative;
+    width: 100%;
+    padding: 36px 28px;
+    transition: none;
+    transform: none !important;
+  }
+
+  .auth__form--ingresar {
+    display: flex;
+  }
+
+  .auth__form--registrar {
+    display: none;
+    opacity: 1;
+  }
+
+  .auth__card--registro .auth__form--ingresar {
+    display: none;
+  }
+
+  .auth__card--registro .auth__form--registrar {
+    display: flex;
+  }
+
+  .auth__switch {
+    display: block;
+  }
+}

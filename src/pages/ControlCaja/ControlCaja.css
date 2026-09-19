@@ -1,0 +1,23 @@
+.control-caja__panel {
+  max-width: 640px;
+}
+
+.control-caja__resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  background: #e9edf5;
+  border-radius: 9px;
+  padding: 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.control-caja__justificacion {
+  margin-top: 14px;
+}
+
+.control-caja__justificacion textarea {
+  min-height: 70px;
+}
