@@ -75,25 +75,70 @@
 }
 
 .shop__hero-card {
+  --base-y: 0px;
+  --base-rot: 0deg;
   width: 150px;
   background: var(--shop-white);
   border-radius: 28px;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
   padding: 8px;
   text-align: left;
+  cursor: pointer;
+  transform-origin: center bottom;
+  animation: shop-hero-flotar 4.5s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.shop__hero-card:focus-visible {
+  outline: 2px solid var(--shop-violet);
+  outline-offset: 3px;
+}
+
+/* Cada tarjeta flota alrededor de su propia posición e inclinación base,
+   con un pequeño desfase de tiempo entre ellas para que no se muevan
+   todas a la vez — le da vida a la vitrina sin marear. */
 .shop__hero-card--0 {
-  transform: translateY(10px) rotate(-3deg);
+  --base-y: 10px;
+  --base-rot: -3deg;
+  animation-delay: 0s;
 }
 
 .shop__hero-card--1 {
-  transform: translateY(-14px);
+  --base-y: -14px;
+  --base-rot: 0deg;
   z-index: 1;
+  animation-delay: 0.35s;
 }
 
 .shop__hero-card--2 {
-  transform: translateY(10px) rotate(3deg);
+  --base-y: 10px;
+  --base-rot: 3deg;
+  animation-delay: 0.7s;
+}
+
+@keyframes shop-hero-flotar {
+  0%, 100% {
+    transform: translateY(var(--base-y)) rotate(var(--base-rot));
+  }
+  50% {
+    transform: translateY(calc(var(--base-y) - 12px)) rotate(calc(var(--base-rot) * -1));
+  }
+}
+
+/* Al pasar el mouse, se frena la flotación y la tarjeta "salta" hacia
+   adelante — refuerza que es interactiva, no solo decorativa. */
+.shop__hero-card:hover {
+  animation-play-state: paused;
+  transform: translateY(calc(var(--base-y) - 6px)) rotate(0deg) scale(1.08);
+  box-shadow: rgba(0, 0, 0, 0.18) 0px 14px 24px -6px, rgba(0, 0, 0, 0.1) 0px 4px 8px -2px;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop__hero-card {
+    animation: none;
+    transform: translateY(var(--base-y)) rotate(var(--base-rot));
+  }
 }
 
 .shop__wordmark {
@@ -434,6 +479,53 @@
 
   .shop__wordmark {
     font-size: 30px;
+  }
+}
+
+/* Botón flotante de WhatsApp: fijo en la esquina inferior derecha,
+   siempre visible mientras se hace scroll por la tienda. */
+.shop__whatsapp {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: rgba(0, 0, 0, 0.25) 0px 6px 16px -2px;
+  z-index: 50;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shop__whatsapp img {
+  width: 30px;
+  height: 30px;
+}
+
+.shop__whatsapp:hover {
+  transform: scale(1.08);
+  box-shadow: rgba(0, 0, 0, 0.3) 0px 10px 22px -2px;
+}
+
+.shop__whatsapp:focus-visible {
+  outline: 2px solid var(--shop-violet);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .shop__whatsapp {
+    right: 16px;
+    bottom: 16px;
+    width: 50px;
+    height: 50px;
+  }
+
+  .shop__whatsapp img {
+    width: 26px;
+    height: 26px;
   }
 }
 

@@ -48,23 +48,23 @@ const ICONO_POR_CATEGORIA = Object.fromEntries(
 // muestran en la tienda pública (se filtran más abajo).
 const PRODUCTOS = [
   { idProducto: 'P0008', nombre: 'Parlante JBL GO4', precioVenta: 69.99, stock: 25, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/parlante-jbl-go4.webp' },
-  { idProducto: 'P0031', nombre: 'Audífono T11 Movisum', precioVenta: 24.99, stock: 50, categoria: 'Audio', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/reloj-digital-bossney.webp' },
-  { idProducto: 'P0012', nombre: 'Parlante JBL Charge5', precioVenta: 99.99, stock: 0, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Agotado', imagen: '/img/productos/cargador-tronic-5v2a.webp' },
-  { idProducto: 'P0043', nombre: 'Audífono Enjoy P1 Movisum', precioVenta: 44.99, stock: 20, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/audifono-t11-movisum.webp' },
+  { idProducto: 'P0031', nombre: 'Audífono T11 Movisum', precioVenta: 24.99, stock: 50, categoria: 'Audio', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/audifono-t11-movisum.webp' },
+  { idProducto: 'P0012', nombre: 'Parlante JBL Charge5', precioVenta: 99.99, stock: 0, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Agotado', imagen: '/img/productos/parlante-jbl-charge5.webp' },
+  { idProducto: 'P0043', nombre: 'Audífono Enjoy P1 Movisum', precioVenta: 44.99, stock: 20, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/audifono-enjoy-p1-movisum.webp' },
 
   { idProducto: 'P0079', nombre: 'Cargador Samsung 45W TC', precioVenta: 24.99, stock: 50, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/cargador-samsung-45w.webp' },
-  { idProducto: 'P0061', nombre: 'Cargador 5V-2A Tronic', precioVenta: 9.99, stock: 100, categoria: 'Carga eléctrica', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/parlante-jbl-charge5.webp' },
-  { idProducto: 'P0080', nombre: 'Cargador Tranyoo 120W TC', precioVenta: 29.99, stock: 40, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/audifono-enjoy-p1-movisum.webp' },
+  { idProducto: 'P0061', nombre: 'Cargador 5V-2A Tronic', precioVenta: 9.99, stock: 100, categoria: 'Carga eléctrica', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/cargador-tronic-5v2a.webp' },
+  { idProducto: 'P0080', nombre: 'Cargador Tranyoo 120W TC', precioVenta: 29.99, stock: 40, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/cargador-tranyoo-120w.webp' },
 
-  { idProducto: 'P0089', nombre: 'USB Kingston 32 GB', precioVenta: 15.99, stock: 80, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/cable-auxiliar-romax.webp' },
+  { idProducto: 'P0089', nombre: 'USB Kingston 32 GB', precioVenta: 15.99, stock: 80, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/usb-kingston-32gb.webp' },
   { idProducto: 'P0100', nombre: 'Memoria USB Kingston 64 GB', precioVenta: 25.99, stock: 70, categoria: 'Conectividad', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/usb-kingston-64gb.webp' },
-  { idProducto: 'P0092', nombre: 'USB SanDisk 16 GB', precioVenta: 13.99, stock: 90, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/usb-kingston-32gb.webp' },
+  { idProducto: 'P0092', nombre: 'USB SanDisk 16 GB', precioVenta: 13.99, stock: 90, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/usb-sandisk-16gb.webp' },
 
-  { idProducto: 'P0103', nombre: 'Cable auxiliar TSC0044 Romax', precioVenta: 9.99, stock: 100, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/dvd-player-lidimi.webp' },
+  { idProducto: 'P0103', nombre: 'Cable auxiliar TSC0044 Romax', precioVenta: 9.99, stock: 100, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/cable-auxiliar-romax.webp' },
   { idProducto: 'P0110', nombre: 'Receptor bluetooth TAV0032', precioVenta: 15.99, stock: 200, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/receptor-bluetooth-tav0032.webp' },
-  { idProducto: 'P0112', nombre: 'Reloj digital BS-K2558 Bossney', precioVenta: 35.50, stock: 50, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/cargador-tranyoo-120w.webp' },
+  { idProducto: 'P0112', nombre: 'Reloj digital BS-K2558 Bossney', precioVenta: 35.50, stock: 50, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/reloj-digital-bossney.webp' },
 
-  { idProducto: 'P0113', nombre: 'DVD player LD-D5213HD Lidimi', precioVenta: 60.00, stock: 30, categoria: 'Imagen y video', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/usb-sandisk-16gb.webp' },
+  { idProducto: 'P0113', nombre: 'DVD player LD-D5213HD Lidimi', precioVenta: 60.00, stock: 30, categoria: 'Imagen y video', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/dvd-player-lidimi.webp' },
 
   // Ejemplo de producto deshabilitado: nunca aparece en la tienda pública.
   { idProducto: 'P0999', nombre: 'Producto descontinuado', precioVenta: 19.99, stock: 5, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Deshabilitado' },
@@ -221,19 +221,25 @@ function Tienda() {
     setCategoriaActiva(null);
   }
 
+  // Va directo a la tarjeta de un producto: scroll hasta ella y un
+  // resaltado momentáneo. La usan tanto el buscador (Enter / flechita)
+  // como el click en una de las tarjetas destacadas de arriba.
+  function irAlProducto(idProducto) {
+    const elemento = document.getElementById(`producto-${idProducto}`);
+    elemento?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    setIdResaltado(idProducto);
+    window.clearTimeout(temporizadorResaltado.current);
+    temporizadorResaltado.current = window.setTimeout(() => setIdResaltado(null), 1600);
+  }
+
   // Enter en el buscador (o click en la flechita) = ir directo al primer
-  // resultado: scroll hasta su tarjeta y un resaltado momentáneo.
+  // resultado.
   function manejarBuscar(event) {
     event.preventDefault();
     const primerResultado = productosFiltrados[0];
     if (!primerResultado) return;
-
-    const elemento = document.getElementById(`producto-${primerResultado.idProducto}`);
-    elemento?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-    setIdResaltado(primerResultado.idProducto);
-    window.clearTimeout(temporizadorResaltado.current);
-    temporizadorResaltado.current = window.setTimeout(() => setIdResaltado(null), 1600);
+    irAlProducto(primerResultado.idProducto);
   }
 
   return (
@@ -253,7 +259,16 @@ function Tienda() {
             {destacados.map((producto, indice) => {
               const { icono: Icono, color } = ICONO_POR_CATEGORIA[producto.categoria];
               return (
-                <div className={`shop__hero-card shop__hero-card--${indice}`} key={producto.idProducto}>
+                <div
+                  className={`shop__hero-card shop__hero-card--${indice}`}
+                  key={producto.idProducto}
+                  onClick={() => irAlProducto(producto.idProducto)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') irAlProducto(producto.idProducto);
+                  }}
+                >
                   <div className="shop-card__image" style={{ background: `${color}14` }}>
                     {producto.imagen ? (
                       <img src={producto.imagen} alt={producto.nombre} loading="lazy" />
@@ -342,6 +357,17 @@ function Tienda() {
           )}
         </div>
       </main>
+
+      <a
+        href="https://wa.me/51917855715?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n"
+        className="shop__whatsapp"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escríbenos por WhatsApp"
+        title="Escríbenos por WhatsApp"
+      >
+        <img src="/img/whatsapp.webp" alt="WhatsApp" />
+      </a>
     </div>
   );
 }
