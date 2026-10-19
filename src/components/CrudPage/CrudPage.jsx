@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { IconSearch } from '../icons/icons.jsx';
 import { mensajeDeError as mensajeError } from '../../api/errores.js';
+import { useTituloPagina } from '../../layouts/TituloPagina.jsx';
 import './CrudPage.css';
 
 // Encabezado de página (ícono + título + subtítulo), igual al de las
@@ -8,6 +9,19 @@ import './CrudPage.css';
 // para reusarlo en páginas que no siguen el patrón CRUD genérico (Compras,
 // Ventas, Control de Caja, Reportes...).
 export function PageHeader({ icon: Icon, color = '#2563eb', title, subtitle }) {
+  const contexto = useTituloPagina();
+  const setTitulo = contexto?.setTitulo;
+
+  // Dentro del dashboard el título se muestra en la barra superior (Topbar)
+  // y aquí no se dibuja nada, para aprovechar el espacio.
+  useEffect(() => {
+    if (!setTitulo) return undefined;
+    setTitulo({ icon: Icon, color, title, subtitle });
+    return () => setTitulo(null);
+  }, [setTitulo, Icon, color, title, subtitle]);
+
+  if (contexto) return null;
+
   return (
     <header className="crud__cabecera">
       <div className="crud__icono" style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}>

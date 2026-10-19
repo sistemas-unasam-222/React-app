@@ -25,6 +25,29 @@ export async function listarClientes() {
   });
 }
 
+// Busca un cliente por DNI/RUC consultando al backend en el momento (no a
+// una lista ya cargada, que puede estar desactualizada). Devuelve el mismo
+// formato que listarClientes, o null si ese documento no es cliente.
+export async function buscarClientePorDocumento(documento) {
+  const doc = documento.trim();
+  const terceros = await listarTerceros();
+  const t = terceros.find((x) => (x.dni || x.ruc) === doc && x.esCliente);
+  if (!t) return null;
+  const esEmpresa = Boolean(t.ruc);
+  return {
+    id: t.idTercero,
+    numeroDoc: doc,
+    nombres: esEmpresa ? t.razonSocial : t.nombres,
+    apellidoPa: t.apellidoPa ?? '',
+    apellidoMa: t.apellidoMa ?? '',
+    correo: t.correo ?? '',
+    celular: t.celular ?? '',
+    direccion: t.direccion ?? '',
+    historial: t.historial ?? 0,
+    categoria: '',
+  };
+}
+
 export async function crearCliente(formulario) {
   const terceros = await listarTerceros();
   const doc = formulario.numeroDoc.trim();

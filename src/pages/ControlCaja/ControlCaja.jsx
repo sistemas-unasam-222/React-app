@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../components/CrudPage/CrudPage.jsx';
-import { IconCash } from '../../components/icons/icons.jsx';
+import { IconCart, IconCash } from '../../components/icons/icons.jsx';
 import {
   abrirTurno,
   cerrarTurno,
@@ -26,6 +27,24 @@ function formatearHora(fechaIso) {
 // apertura + movimientos manuales (ingresos suman, egresos restan). La
 // diferencia de arqueo es lo encontrado físicamente menos lo esperado. El
 // backend no guarda la justificación: solo se exige en pantalla.
+// Acceso directo al punto de venta: solo se habilita con un turno abierto,
+// porque sin turno no se pueden registrar ventas.
+function BotonIrAVentas({ habilitado }) {
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      className="crud__btn crud__btn--nuevo control-caja__ir-ventas"
+      onClick={() => navigate('/dashboard/transacciones/ventas')}
+      disabled={!habilitado}
+      title={habilitado ? 'Ir al punto de venta' : 'Primero apertura un turno de caja'}
+    >
+      <IconCart size={16} />
+      Ir a Ventas
+    </button>
+  );
+}
+
 function ControlCaja() {
   const [cargando, setCargando] = useState(true);
   const [turno, setTurno] = useState(null);
@@ -163,6 +182,7 @@ function ControlCaja() {
             <button type="submit" className="crud__btn crud__btn--guardar" disabled={guardando}>
               {guardando ? 'Abriendo…' : 'Aperturar Turno'}
             </button>
+            <BotonIrAVentas habilitado={false} />
           </div>
         </form>
       ) : (
@@ -228,6 +248,7 @@ function ControlCaja() {
             <button type="submit" className="crud__btn crud__btn--guardar" disabled={guardando}>
               {guardando ? 'Cerrando…' : 'Cerrar Turno'}
             </button>
+            <BotonIrAVentas habilitado />
           </div>
         </form>
       )}

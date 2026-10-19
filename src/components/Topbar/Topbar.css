@@ -59,3 +59,56 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Título de la página actual (antes era un encabezado grande dentro de
+   cada página; ahora vive aquí para aprovechar el espacio). */
+.topbar__izquierda {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.topbar__titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.topbar__titulo-icono {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar__titulo h1 {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.topbar__subtitulo {
+  padding-left: 10px;
+  border-left: 1px solid #e2e8f0;
+  font-size: 13.5px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 720px) {
+  .topbar__subtitulo {
+    display: none;
+  }
+}

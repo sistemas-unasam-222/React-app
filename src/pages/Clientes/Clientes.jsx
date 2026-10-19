@@ -1,6 +1,7 @@
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconUserCircle, IconUser, IconBriefcase } from '../../components/icons/icons.jsx';
 import { actualizarCliente, crearCliente, listarClientes } from '../../api/clientes.js';
+import { esCelularGenerico } from '../../utils/clienteRapido.js';
 
 const VALORES_VACIOS = {
   numeroDoc: '',
@@ -21,9 +22,9 @@ function validarCliente(f, editando) {
   if (doc.length === 8 && (!f.apellidoPa.trim() || !f.apellidoMa.trim())) {
     return 'Los apellidos paterno y materno son obligatorios para una persona.';
   }
-  if (!f.correo.trim()) return 'El correo es obligatorio.';
+  // Correo y dirección son opcionales (el backend los guarda como null si van vacíos)
+  if (f.correo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo.trim())) return 'El correo no es válido.';
   if (!/^\d{9}$/.test(f.celular.trim())) return 'El celular debe tener 9 dígitos.';
-  if (!f.direccion.trim()) return 'La dirección es obligatoria.';
   return null;
 }
 
@@ -45,9 +46,9 @@ function Clientes() {
         { name: 'nombres', label: 'Nombres / Razón Social', placeholder: 'Ej: Juan Carlos', required: true, maxLength: 85 },
         { name: 'apellidoPa', label: 'Apellido paterno', placeholder: 'Ej: Ramírez', maxLength: 45 },
         { name: 'apellidoMa', label: 'Apellido materno', placeholder: 'Ej: Soto', maxLength: 45 },
-        { name: 'correo', label: 'Correo', type: 'email', placeholder: 'cliente@correo.com', required: true },
+        { name: 'correo', label: 'Correo (opcional)', type: 'email', placeholder: 'cliente@correo.com' },
         { name: 'celular', label: 'Celular', placeholder: 'Ej: 987654321', required: true, maxLength: 9 },
-        { name: 'direccion', label: 'Dirección', placeholder: 'Ej: Jr. Huaraz 200', required: true, maxLength: 200 },
+        { name: 'direccion', label: 'Dirección (opcional)', placeholder: 'Ej: Jr. Huaraz 200', maxLength: 200 },
       ]}
       valoresVacios={VALORES_VACIOS}
       columnas={[
@@ -57,7 +58,19 @@ function Clientes() {
           label: 'Cliente',
           render: (fila) => [fila.nombres, fila.apellidoPa, fila.apellidoMa].filter(Boolean).join(' '),
         },
-        { key: 'celular', label: 'Celular' },
+        {
+          key: 'celular',
+          label: 'Celular',
+          // 999999999 = celular genérico de un registro rápido desde Ventas
+          render: (fila) =>
+            esCelularGenerico(fila.celular) ? (
+              <span style={{ color: '#94a3b8', fontStyle: 'italic' }} title="Registrado desde Ventas sin celular real">
+                Sin celular
+              </span>
+            ) : (
+              fila.celular
+            ),
+        },
         { key: 'direccion', label: 'Dirección' },
         { key: 'categoria', label: 'Categoría' },
       ]}
@@ -74,6 +87,12 @@ function Clientes() {
           color: '#b45309',
           value: datos.filter((d) => String(d.numeroDoc).length === 11).length,
           label: 'Empresas',
+        },
+        {
+          icon: IconUser,
+          color: '#64748b',
+          value: datos.filter((d) => esCelularGenerico(d.celular)).length,
+          label: 'Sin celular',
         },
       ]}
     />

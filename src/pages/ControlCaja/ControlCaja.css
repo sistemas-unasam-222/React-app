@@ -21,3 +21,9 @@
 .control-caja__justificacion textarea {
   min-height: 70px;
 }
+
+/* "Ir a Ventas": deshabilitado mientras no haya turno abierto */
+.control-caja__ir-ventas:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
