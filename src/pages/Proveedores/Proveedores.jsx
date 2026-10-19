@@ -1,7 +1,24 @@
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconTruck, IconCheck, IconClipboard } from '../../components/icons/icons.jsx';
+import { actualizarProveedor, crearProveedor, listarProveedores } from '../../api/proveedores.js';
 
-// Réplica de proveedores.html.
+const VALORES_VACIOS = { ruc: '', razonSocial: '', celular: '', direccion: '', correo: '', paginaWeb: '' };
+
+function validarProveedor(f, editando) {
+  if (!editando && !/^\d{11}$/.test(f.ruc.trim())) return 'El RUC debe tener 11 dígitos.';
+  if (!f.razonSocial.trim()) return 'La razón social es obligatoria.';
+  if (!f.correo.trim()) return 'El correo es obligatorio.';
+  if (!/^\d{9}$/.test(f.celular.trim())) return 'El celular debe tener 9 dígitos.';
+  if (!f.direccion.trim()) return 'La dirección es obligatoria.';
+  if (!/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/.test(f.paginaWeb.trim())) {
+    return 'Ingresa una página web válida (ej: www.proveedor.com).';
+  }
+  return null;
+}
+
+// Proveedores conectados al backend (GET/POST/PATCH /api/proveedores + datos
+// del tercero en /api/terceros). Se registran con RUC; el backend no permite
+// eliminar proveedores.
 function Proveedores() {
   return (
     <CrudPage
@@ -9,49 +26,33 @@ function Proveedores() {
       colorIcono="#334155"
       titulo="Proveedores"
       subtitulo="Gestión de proveedores registrados"
-      prefijoId="PRV"
+      cargar={listarProveedores}
+      crear={crearProveedor}
+      actualizar={actualizarProveedor}
+      validar={validarProveedor}
       campos={[
-        { name: 'tipoDoc', label: 'Tipo de documento', type: 'select', options: ['RUC', 'DNI'], required: true },
-        { name: 'numeroDoc', label: 'Número de documento', placeholder: 'Ej: 20456789123', required: true },
-        { name: 'razonSocial', label: 'Razón social', placeholder: 'Ej: Distribuidora Lima SAC', required: true },
-        { name: 'telefono', label: 'Teléfono', placeholder: 'Ej: 987654321' },
-        { name: 'direccion', label: 'Dirección', placeholder: 'Ej: Av. Los Próceres 123' },
-        { name: 'correo', label: 'Correo', type: 'email', placeholder: 'contacto@proveedor.com' },
+        { name: 'ruc', label: 'RUC', placeholder: 'Ej: 20456789123', required: true, maxLength: 11, bloqueadoAlEditar: true },
+        { name: 'razonSocial', label: 'Razón social', placeholder: 'Ej: Distribuidora Lima SAC', required: true, maxLength: 85 },
+        { name: 'celular', label: 'Celular', placeholder: 'Ej: 987654321', required: true, maxLength: 9 },
+        { name: 'direccion', label: 'Dirección', placeholder: 'Ej: Av. Los Próceres 123', required: true, maxLength: 200 },
+        { name: 'correo', label: 'Correo', type: 'email', placeholder: 'contacto@proveedor.com', required: true },
+        { name: 'paginaWeb', label: 'Página web', placeholder: 'Ej: www.proveedor.com', required: true, maxLength: 80 },
       ]}
-      valoresVacios={{ tipoDoc: '', numeroDoc: '', razonSocial: '', telefono: '', direccion: '', correo: '' }}
+      valoresVacios={VALORES_VACIOS}
       columnas={[
-        { key: 'tipoDoc', label: 'Tipo doc.' },
-        { key: 'numeroDoc', label: 'N° documento' },
+        { key: 'ruc', label: 'RUC' },
         { key: 'razonSocial', label: 'Razón social' },
-        { key: 'telefono', label: 'Teléfono' },
+        { key: 'celular', label: 'Celular' },
         { key: 'correo', label: 'Correo' },
-      ]}
-      datosIniciales={[
-        {
-          id: 'PRV-001',
-          tipoDoc: 'RUC',
-          numeroDoc: '20456789123',
-          razonSocial: 'Distribuidora Electro Lima SAC',
-          telefono: '014567890',
-          direccion: 'Av. Los Próceres 123, Lima',
-          correo: 'ventas@electrolima.pe',
-        },
-        {
-          id: 'PRV-002',
-          tipoDoc: 'RUC',
-          numeroDoc: '20678912345',
-          razonSocial: 'Importaciones Tech Perú EIRL',
-          telefono: '016789012',
-          direccion: 'Jr. Las Malvinas 456, Lima',
-          correo: 'contacto@techperu.pe',
-        },
+        { key: 'paginaWeb', label: 'Página web' },
+        { key: 'cantidadCompras', label: 'Compras' },
       ]}
       calcularEstadisticas={(datos) => [
         { icon: IconCheck, color: '#2563eb', value: datos.length, label: 'Total proveedores' },
         {
           icon: IconClipboard,
           color: '#15803d',
-          value: datos.filter((d) => d.tipoDoc === 'RUC').length,
+          value: datos.filter((d) => d.ruc).length,
           label: 'Con RUC',
         },
       ]}

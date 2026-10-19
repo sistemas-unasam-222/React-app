@@ -79,3 +79,22 @@ export function contarItems(items) {
 export function calcularTotal(items) {
   return items.reduce((total, item) => total + item.precioVenta * item.cantidad, 0);
 }
+
+// Número de WhatsApp del negocio (con código de país, sin + ni espacios).
+export const NUMERO_WHATSAPP = '51917855715';
+
+function formatearPrecio(precio) {
+  return `S/ ${precio.toFixed(2)}`;
+}
+
+// Arma el link de WhatsApp con el carrito ya escrito como mensaje, listo
+// para que el cliente solo le dé "Enviar". No hay pasarela de pago: la
+// "compra" se cierra por chat directamente con el negocio.
+export function construirLinkWhatsApp(items) {
+  const lineas = items.map(
+    (item) => `- ${item.cantidad}x ${item.nombre} (${formatearPrecio(item.precioVenta * item.cantidad)})`
+  );
+  const total = calcularTotal(items);
+  const mensaje = `Hola, quiero comprar:\n${lineas.join('\n')}\n\nTotal: ${formatearPrecio(total)}`;
+  return `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+}

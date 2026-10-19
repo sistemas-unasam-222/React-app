@@ -1,40 +1,75 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader, StatCard } from '../../components/CrudPage/CrudPage.jsx';
 import { IconTruck, IconCheck, IconCash, IconTrash, IconPlus } from '../../components/icons/icons.jsx';
+import { listarCompras, registrarCompra } from '../../api/compras.js';
+import { listarProductosAdmin } from '../../api/productos.js';
+import { listarProveedoresOpciones } from '../../api/catalogos.js';
+import { mensajeDeError } from '../../api/errores.js';
 import './Compras.css';
-
-const PROVEEDORES = ['Distribuidora Electro Lima SAC', 'Importaciones Tech Perú EIRL'];
-const PRODUCTOS_CATALOGO = [
-  { nombre: 'Parlante JBL GO4', precioCompra: 48 },
-  { nombre: 'Cargador Samsung 45W TC', precioCompra: 16 },
-  { nombre: 'USB Kingston 32 GB', precioCompra: 9 },
-  { nombre: 'Audífono T11 Movisum', precioCompra: 14 },
-];
 
 function formatearSoles(valor) {
   return `S/ ${(Number(valor) || 0).toFixed(2)}`;
 }
 
-// Réplica simplificada de compras.html: una compra es una cabecera
-// (proveedor + fecha) con varias líneas de detalle (producto, cantidad,
-// precio unitario). El IGV es fijo en 18%, igual que en el original.
+// Compras a proveedores conectadas al backend (GET/POST /api/compras): una
+// compra es una cabecera (proveedor + fecha) con varias líneas de detalle
+// (producto, cantidad, precio unitario). El backend calcula el IGV (18%) y
+// suma el stock de los productos comprados.
 function Compras() {
-  const [proveedor, setProveedor] = useState('');
-  const [fecha, setFecha] = useState('');
-  const [productoSeleccionado, setProductoSeleccionado] = useState('');
-  const [cantidad, setCantidad] = useState(1);
-  const [items, setItems] = useState([]);
+  const [proveedores, setProveedores] = useState([]);
+  const [productos, setProductos] = useState([]);
   const [historial, setHistorial] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
+
+  const [idProveedor, setIdProveedor] = useState('');
+  const [fecha, setFecha] = useState('');
+  const [idProductoSel, setIdProductoSel] = useState('');
+  const [cantidad, setCantidad] = useState(1);
+  const [precioUnitario, setPrecioUnitario] = useState('');
+  const [items, setItems] = useState([]);
+
+  async function cargarHistorial() {
+    try {
+      setHistorial(await listarCompras());
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  useEffect(() => {
+    listarProveedoresOpciones().then(setProveedores).catch(() => setProveedores([]));
+    listarProductosAdmin().then(setProductos).catch(() => setProductos([]));
+    listarCompras()
+      .then(setHistorial)
+      .catch((e) => setError(mensajeDeError(e)))
+      .finally(() => setCargando(false));
+  }, []);
+
+  function elegirProducto(id) {
+    setIdProductoSel(id);
+    const producto = productos.find((p) => p.idproducto === id);
+    setPrecioUnitario(producto ? String(producto.precioCompra) : '');
+  }
 
   function agregarItem() {
-    const producto = PRODUCTOS_CATALOGO.find((p) => p.nombre === productoSeleccionado);
-    if (!producto || cantidad <= 0) return;
+    const producto = productos.find((p) => p.idproducto === idProductoSel);
+    if (!producto || Number(cantidad) <= 0 || Number(precioUnitario) <= 0) return;
     setItems((actual) => [
       ...actual,
-      { producto: producto.nombre, cantidad: Number(cantidad), precioUnitario: producto.precioCompra },
+      {
+        idProducto: producto.idproducto,
+        producto: producto.nombre,
+        cantidad: Number(cantidad),
+        precioUnitario: Number(precioUnitario),
+      },
     ]);
-    setProductoSeleccionado('');
+    setIdProductoSel('');
     setCantidad(1);
+    setPrecioUnitario('');
   }
 
   function quitarItem(indice) {
@@ -45,13 +80,30 @@ function Compras() {
   const igv = subtotal * 0.18;
   const total = subtotal + igv;
 
-  function registrarCompra() {
-    if (!proveedor || !fecha || items.length === 0) return;
-    const codigo = `C-${String(historial.length + 1).padStart(3, '0')}`;
-    setHistorial((actual) => [...actual, { codigo, fecha, proveedor, subtotal, igv, total }]);
-    setItems([]);
-    setProveedor('');
-    setFecha('');
+  async function manejarRegistrar() {
+    if (!idProveedor || !fecha) {
+      setError('Selecciona la fecha y el proveedor.');
+      return;
+    }
+    if (items.length === 0) {
+      setError('Agrega al menos un producto a la compra.');
+      return;
+    }
+    setError('');
+    setGuardando(true);
+    try {
+      await registrarCompra({ fecha, idProveedor, items });
+      setItems([]);
+      setIdProveedor('');
+      setFecha('');
+      await cargarHistorial();
+      // El stock cambió: refresca los precios/productos del selector
+      listarProductosAdmin().then(setProductos).catch(() => {});
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setGuardando(false);
+    }
   }
 
   return (
@@ -78,13 +130,13 @@ function Compras() {
             </label>
             <label className="crud__campo">
               Proveedor
-              <select value={proveedor} onChange={(e) => setProveedor(e.target.value)} required>
+              <select value={idProveedor} onChange={(e) => setIdProveedor(e.target.value)} required>
                 <option value="" disabled>
                   Seleccione…
                 </option>
-                {PROVEEDORES.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
+                {proveedores.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
                   </option>
                 ))}
               </select>
@@ -97,12 +149,12 @@ function Compras() {
           <div className="compras__fila-agregar">
             <label className="crud__campo">
               Producto
-              <select value={productoSeleccionado} onChange={(e) => setProductoSeleccionado(e.target.value)}>
+              <select value={idProductoSel} onChange={(e) => elegirProducto(e.target.value)}>
                 <option value="" disabled>
                   Seleccione…
                 </option>
-                {PRODUCTOS_CATALOGO.map((p) => (
-                  <option key={p.nombre} value={p.nombre}>
+                {productos.map((p) => (
+                  <option key={p.idproducto} value={p.idproducto}>
                     {p.nombre}
                   </option>
                 ))}
@@ -110,7 +162,18 @@ function Compras() {
             </label>
             <label className="crud__campo compras__campo-cantidad">
               Cantidad
-              <input type="number" min="1" value={cantidad} onChange={(e) => setCantidad(e.target.value)} />
+              <input type="number" min="1" step="1" value={cantidad} onChange={(e) => setCantidad(e.target.value)} />
+            </label>
+            <label className="crud__campo compras__campo-cantidad">
+              P. Unitario
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={precioUnitario}
+                onChange={(e) => setPrecioUnitario(e.target.value)}
+                placeholder="0.00"
+              />
             </label>
             <button type="button" className="crud__btn crud__btn--nuevo" onClick={agregarItem}>
               <IconPlus size={16} />
@@ -152,11 +215,12 @@ function Compras() {
             <span>IGV (18%): {formatearSoles(igv)}</span>
             <strong>Total: {formatearSoles(total)}</strong>
           </div>
+          {error && <p className="crud__error">{error}</p>}
         </div>
 
         <div className="crud__seccion crud__botones">
-          <button type="button" className="crud__btn crud__btn--guardar" onClick={registrarCompra}>
-            Registrar Compra
+          <button type="button" className="crud__btn crud__btn--guardar" onClick={manejarRegistrar} disabled={guardando}>
+            {guardando ? 'Registrando…' : 'Registrar Compra'}
           </button>
         </div>
 
@@ -173,14 +237,18 @@ function Compras() {
               </tr>
             </thead>
             <tbody>
-              {historial.length === 0 ? (
+              {cargando ? (
+                <tr className="crud__fila-vacia">
+                  <td colSpan={6}>Cargando…</td>
+                </tr>
+              ) : historial.length === 0 ? (
                 <tr className="crud__fila-vacia">
                   <td colSpan={6}>Todavía no se registró ninguna compra.</td>
                 </tr>
               ) : (
                 historial.map((compra) => (
                   <tr key={compra.codigo}>
-                    <td>{compra.codigo}</td>
+                    <td>C-{String(compra.codigo).padStart(3, '0')}</td>
                     <td>{compra.fecha}</td>
                     <td>{compra.proveedor}</td>
                     <td>{formatearSoles(compra.subtotal)}</td>

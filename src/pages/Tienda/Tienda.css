@@ -30,34 +30,6 @@
   padding: 40px 24px 80px;
 }
 
-/* Botón de "Iniciar sesión" visible en la parte superior de la tienda */
-.shop__topbar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-
-.shop__login-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--shop-white);
-  border: 1px solid var(--shop-border);
-  border-radius: 9999px;
-  padding: 8px 18px 8px 12px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--shop-ink);
-  box-shadow: rgba(0, 0, 0, 0.06) 0px 2px 8px 0px;
-  text-decoration: none;
-  transition: background 0.2s;
-}
-
-.shop__login-btn:hover {
-  background: var(--shop-canvas);
-}
-
 /* Hero: tarjetas flotantes + buscador + categorías */
 .shop__hero {
   display: flex;
@@ -529,3 +501,83 @@
   }
 }
 
+
+/* ---- Modo búsqueda ----
+   Cuando hay texto en el buscador o una categoría activa, las tarjetas
+   flotantes y el título "MS Cristian." se pliegan (animado) para que el
+   buscador suba y los resultados queden a la vista. Se usa el truco de
+   grid-template-rows 1fr -> 0fr para animar la altura sin conocerla. */
+.shop__main {
+  transition: padding-top 0.4s ease;
+}
+
+.shop__hero {
+  transition: padding-bottom 0.4s ease;
+}
+
+.shop__hero-intro {
+  width: 100%;
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.4s ease, opacity 0.3s ease, visibility 0s linear 0s;
+}
+
+.shop__hero-intro-contenido {
+  min-height: 0;
+}
+
+.shop__main--buscando {
+  padding-top: 24px;
+}
+
+.shop__main--buscando .shop__hero {
+  padding-bottom: 8px;
+}
+
+.shop__main--buscando .shop__hero-intro {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.4s ease, opacity 0.2s ease, visibility 0s linear 0.4s;
+}
+
+.shop__main--buscando .shop__hero-intro-contenido {
+  overflow: hidden;
+}
+
+.shop__main--buscando .shop__filtro-info {
+  margin-top: 16px;
+}
+
+.shop__main--buscando .shop-section {
+  margin-top: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop__main,
+  .shop__hero,
+  .shop__hero-intro {
+    transition: none;
+  }
+}
+
+/* Mensajes de carga / error / vacío del catálogo (datos del backend) */
+.shop__estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 20px;
+  color: var(--shop-muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.shop__estado p {
+  margin: 0;
+}
+
+.shop__estado--error {
+  color: #b3542c;
+}

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IconSearch } from '../icons/icons.jsx';
+import { mensajeDeError as mensajeError } from '../../api/errores.js';
 import './CrudPage.css';
 
 // Encabezado de página (ícono + título + subtítulo), igual al de las
@@ -43,10 +44,21 @@ export function StatCard({ icon: Icon, color = '#2563eb', bg, value, label }) {
 // Proveedores, Clientes, Colaboradores, Productos y Movimientos de Caja en
 // la versión Thymeleaf (todas usan la misma hoja de estilos, calidad.css).
 //
-// Todo es local (useState) por ahora, sin backend — cuando se conecte la
-// API real, `datosIniciales` se reemplaza por la respuesta del endpoint y
-// `onGuardar`/`onEliminar` pasan a hacer la llamada correspondiente en vez
-// de mutar el estado local.
+// Dos modos:
+// - Local: si solo se pasa `datosIniciales`, todo vive en useState (páginas
+//   que todavía no están conectadas al backend).
+// - Backend: si se pasa `cargar` (y `crear` / `actualizar` / `eliminar`),
+//   los datos vienen de la API y cada acción llama al endpoint y luego
+//   recarga la tabla. Los errores del backend se muestran en el formulario.
+//
+// Opciones de los <select>: pueden ser textos ('Audio') o { value, label }.
+// Campo con `bloqueadoAlEditar: true`: solo se puede llenar al crear.
+function opcionesNormalizadas(opciones = []) {
+  return opciones.map((opcion) =>
+    typeof opcion === 'object' ? opcion : { value: opcion, label: opcion }
+  );
+}
+
 function CrudPage({
   icon,
   colorIcono = '#2563eb',
@@ -59,12 +71,44 @@ function CrudPage({
   valoresVacios,
   prefijoId = 'REG',
   validar,
+  cargar,
+  crear,
+  actualizar,
+  eliminar,
+  mensajeConfirmarEliminar = '¿Eliminar este registro?',
 }) {
-  const [datos, setDatos] = useState(datosIniciales);
+  const conBackend = typeof cargar === 'function';
+  // En modo backend, Editar/Eliminar solo aparecen si la API los ofrece
+  const puedeEditar = !conBackend || typeof actualizar === 'function';
+  const puedeEliminar = !conBackend || typeof eliminar === 'function';
+  // Sin crear ni actualizar (API de solo lectura) no tiene sentido mostrar el formulario
+  const soloLectura = conBackend && typeof crear !== 'function' && typeof actualizar !== 'function';
+  const [datos, setDatos] = useState(conBackend ? [] : datosIniciales);
+  const [cargando, setCargando] = useState(conBackend);
+  const [errorCarga, setErrorCarga] = useState('');
+  const [guardando, setGuardando] = useState(false);
   const [formulario, setFormulario] = useState(valoresVacios);
   const [editandoId, setEditandoId] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [errorFormulario, setErrorFormulario] = useState('');
+
+  async function recargar() {
+    if (!conBackend) return;
+    setCargando(true);
+    setErrorCarga('');
+    try {
+      setDatos(await cargar());
+    } catch (error) {
+      setErrorCarga(mensajeError(error));
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  useEffect(() => {
+    recargar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const estadisticas = calcularEstadisticas ? calcularEstadisticas(datos) : [];
 
@@ -84,7 +128,7 @@ function CrudPage({
     setErrorFormulario('');
   }
 
-  function manejarGuardar(evento) {
+  async function manejarGuardar(evento) {
     evento.preventDefault();
     if (validar) {
       const mensaje = validar(formulario, editandoId != null);
@@ -94,6 +138,23 @@ function CrudPage({
       }
     }
     setErrorFormulario('');
+
+    if (conBackend) {
+      setGuardando(true);
+      try {
+        if (editandoId != null) await actualizar(editandoId, formulario);
+        else await crear(formulario);
+        setFormulario(valoresVacios);
+        setEditandoId(null);
+        await recargar();
+      } catch (error) {
+        setErrorFormulario(mensajeError(error));
+      } finally {
+        setGuardando(false);
+      }
+      return;
+    }
+
     if (editandoId != null) {
       setDatos((actual) =>
         actual.map((fila) => (fila.id === editandoId ? { ...fila, ...formulario } : fila))
@@ -112,8 +173,18 @@ function CrudPage({
     setEditandoId(id);
   }
 
-  function manejarEliminar(id) {
-    if (!window.confirm('¿Eliminar este registro?')) return;
+  async function manejarEliminar(id) {
+    if (!window.confirm(mensajeConfirmarEliminar)) return;
+    if (conBackend) {
+      try {
+        await eliminar(id);
+        if (editandoId === id) manejarCancelar();
+        await recargar();
+      } catch (error) {
+        window.alert(mensajeError(error));
+      }
+      return;
+    }
     setDatos((actual) => actual.filter((fila) => fila.id !== id));
     if (editandoId === id) manejarCancelar();
   }
@@ -135,6 +206,8 @@ function CrudPage({
       )}
 
       <div className="crud__main">
+        {!soloLectura && (
+        <>
         <form className="crud__seccion" onSubmit={manejarGuardar}>
           <h2 className="crud__titulo-form">Datos del registro</h2>
           <div className="crud__campos">
@@ -146,13 +219,14 @@ function CrudPage({
                     value={formulario[campo.name] ?? ''}
                     onChange={(e) => manejarCambio(campo.name, e.target.value)}
                     required={campo.required}
+                    disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
                   >
                     <option value="" disabled>
                       Seleccione…
                     </option>
-                    {campo.options.map((opcion) => (
-                      <option key={opcion} value={opcion}>
-                        {opcion}
+                    {opcionesNormalizadas(campo.options).map((opcion) => (
+                      <option key={opcion.value} value={opcion.value}>
+                        {opcion.label}
                       </option>
                     ))}
                   </select>
@@ -171,7 +245,9 @@ function CrudPage({
                     placeholder={campo.placeholder}
                     required={campo.required}
                     step={campo.type === 'number' ? campo.step || '0.01' : undefined}
-                    disabled={campo.disabled}
+                    min={campo.min}
+                    maxLength={campo.maxLength}
+                    disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
                   />
                 )}
               </label>
@@ -184,13 +260,20 @@ function CrudPage({
           <button type="button" className="crud__btn crud__btn--nuevo" onClick={manejarNuevo}>
             Nuevo
           </button>
-          <button type="submit" className="crud__btn crud__btn--guardar" onClick={manejarGuardar}>
-            {editandoId != null ? 'Actualizar' : 'Guardar'}
+          <button
+            type="submit"
+            className="crud__btn crud__btn--guardar"
+            onClick={manejarGuardar}
+            disabled={guardando}
+          >
+            {guardando ? 'Guardando…' : editandoId != null ? 'Actualizar' : 'Guardar'}
           </button>
           <button type="button" className="crud__btn crud__btn--cancelar" onClick={manejarCancelar}>
             Cancelar
           </button>
         </div>
+        </>
+        )}
 
         <div className="crud__seccion crud__busqueda">
           <div className="crud__busqueda-wrap">
@@ -216,7 +299,20 @@ function CrudPage({
               </tr>
             </thead>
             <tbody>
-              {datosFiltrados.length === 0 ? (
+              {cargando ? (
+                <tr className="crud__fila-vacia">
+                  <td colSpan={columnas.length + 1}>Cargando…</td>
+                </tr>
+              ) : errorCarga ? (
+                <tr className="crud__fila-vacia">
+                  <td colSpan={columnas.length + 1}>
+                    <span className="crud__error">{errorCarga}</span>{' '}
+                    <button type="button" className="crud__reintentar" onClick={recargar}>
+                      Reintentar
+                    </button>
+                  </td>
+                </tr>
+              ) : datosFiltrados.length === 0 ? (
                 <tr className="crud__fila-vacia">
                   <td colSpan={columnas.length + 1}>Sin registros que mostrar.</td>
                 </tr>
@@ -227,12 +323,16 @@ function CrudPage({
                       <td key={col.key}>{col.render ? col.render(fila) : fila[col.key]}</td>
                     ))}
                     <td className="crud__acciones">
-                      <button type="button" onClick={() => manejarEditar(fila)}>
-                        Editar
-                      </button>
-                      <button type="button" className="crud__accion-eliminar" onClick={() => manejarEliminar(fila.id)}>
-                        Eliminar
-                      </button>
+                      {puedeEditar && (
+                        <button type="button" onClick={() => manejarEditar(fila)}>
+                          Editar
+                        </button>
+                      )}
+                      {puedeEliminar && (
+                        <button type="button" className="crud__accion-eliminar" onClick={() => manejarEliminar(fila.id)}>
+                          Eliminar
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))

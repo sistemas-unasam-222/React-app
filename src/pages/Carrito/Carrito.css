@@ -208,13 +208,29 @@
   border-radius: 9999px;
   padding: 12px;
   margin-top: 18px;
-  background: var(--shop-violet);
+  background: #25d366;
   color: #fff;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
-  cursor: not-allowed;
-  opacity: 0.55;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.carrito-resumen__boton img {
+  width: 18px;
+  height: 18px;
+}
+
+.carrito-resumen__boton:hover {
+  background: #1fb257;
+  transform: translateY(-1px);
 }
 
 .carrito-resumen__nota {

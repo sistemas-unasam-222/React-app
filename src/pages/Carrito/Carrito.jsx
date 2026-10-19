@@ -11,6 +11,7 @@ import ShopRail from '../../components/ShopRail/ShopRail.jsx';
 import {
   actualizarCantidad,
   calcularTotal,
+  construirLinkWhatsApp,
   leerCarrito,
   quitarDelCarrito,
 } from '../../utils/carrito.js';
@@ -141,11 +142,17 @@ function Carrito() {
                   <span>Total</span>
                   <span>{formatearPrecio(total)}</span>
                 </div>
-                <button type="button" className="carrito-resumen__boton" disabled>
-                  Finalizar compra
-                </button>
+                <a
+                  href={construirLinkWhatsApp(items)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="carrito-resumen__boton"
+                >
+                  <img src="/img/whatsapp.webp" alt="" />
+                  Comprar por WhatsApp
+                </a>
                 <p className="carrito-resumen__nota">
-                  El pago se habilitará cuando se conecte con el backend.
+                  Te redirige a WhatsApp con tu pedido ya escrito, listo para enviar.
                 </p>
               </aside>
             </div>

@@ -1,48 +1,89 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader, StatCard } from '../../components/CrudPage/CrudPage.jsx';
 import { IconBarChart, IconCash, IconBox, IconAlertTriangle } from '../../components/icons/icons.jsx';
 import { claseBadgeEstado } from '../../utils/badges.js';
+import { obtenerDatosReporte } from '../../api/reportes.js';
+import { mensajeDeError } from '../../api/errores.js';
 import './Reportes.css';
 
 function formatearSoles(valor) {
   return `S/ ${(Number(valor) || 0).toFixed(2)}`;
 }
 
-const VENTAS_POR_CATEGORIA = [
-  { categoria: 'Audio', ventas: 1850 },
-  { categoria: 'Carga eléctrica', ventas: 1120 },
-  { categoria: 'Conectividad', ventas: 640 },
-  { categoria: 'Accesorios', ventas: 430 },
-  { categoria: 'Imagen y video', ventas: 210 },
-];
+const DIA_MS = 24 * 60 * 60 * 1000;
 
-const PRODUCTOS_REPORTE = [
-  { nombre: 'Parlante JBL GO4', categoria: 'Audio', ventas: 699.9, stock: 25, estado: 'Disponible' },
-  { nombre: 'Cargador Samsung 45W TC', categoria: 'Carga eléctrica', ventas: 499.8, stock: 3, estado: 'Disponible' },
-  { nombre: 'Parlante JBL Charge5', categoria: 'Audio', ventas: 0, stock: 0, estado: 'Agotado' },
-  { nombre: 'USB Kingston 32 GB', categoria: 'Conectividad', ventas: 319.8, stock: 80, estado: 'Disponible' },
-];
+// Rango de fechas [desde, hasta] según el periodo elegido
+function rangoDelPeriodo(periodo, desdeManual, hastaManual) {
+  const ahora = new Date();
+  const inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  if (periodo === 'diario') return [inicioHoy, new Date(inicioHoy.getTime() + DIA_MS - 1)];
+  if (periodo === 'semanal') return [new Date(inicioHoy.getTime() - 6 * DIA_MS), ahora];
+  if (periodo === 'mensual') return [new Date(inicioHoy.getTime() - 29 * DIA_MS), ahora];
+  const desde = desdeManual ? new Date(`${desdeManual}T00:00:00`) : new Date(0);
+  const hasta = hastaManual ? new Date(`${hastaManual}T23:59:59`) : ahora;
+  return [desde, hasta];
+}
 
-// Réplica simplificada de reportes.html: filtro de periodo, tarjetas KPI,
-// ventas por categoría (barras) y estado del inventario (donut hecho con
-// conic-gradient puro CSS, igual que el original), más la tabla de
-// productos. Los gráficos JS del original (SVG dibujado a mano) se
-// reemplazan por CSS simple — el dato que representan es el mismo.
+// Reportes conectados al backend: se calculan con las ventas (con su detalle)
+// y los productos. Filtro de periodo, tarjetas KPI, ventas por categoría
+// (barras), estado del inventario (donut con conic-gradient) y tabla de
+// productos con sus ventas del periodo.
 function Reportes() {
   const [periodo, setPeriodo] = useState('mensual');
+  const [desdeManual, setDesdeManual] = useState('');
+  const [hastaManual, setHastaManual] = useState('');
+  const [datos, setDatos] = useState({ ventas: [], productos: [] });
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
 
-  const ventasTotal = VENTAS_POR_CATEGORIA.reduce((s, v) => s + v.ventas, 0);
-  const unidades = 214;
-  const activos = PRODUCTOS_REPORTE.filter((p) => p.estado !== 'Deshabilitado').length;
-  const alertas = PRODUCTOS_REPORTE.filter((p) => p.stock <= 5 && p.estado !== 'Deshabilitado').length;
+  useEffect(() => {
+    obtenerDatosReporte()
+      .then(setDatos)
+      .catch((e) => setError(mensajeDeError(e)))
+      .finally(() => setCargando(false));
+  }, []);
 
-  const maxVenta = Math.max(...VENTAS_POR_CATEGORIA.map((v) => v.ventas));
+  const [desde, hasta] = rangoDelPeriodo(periodo, desdeManual, hastaManual);
+  const ventasPeriodo = datos.ventas.filter((v) => v.fecha >= desde && v.fecha <= hasta);
 
-  const normales = PRODUCTOS_REPORTE.filter((p) => p.estado === 'Disponible').length;
-  const bajos = PRODUCTOS_REPORTE.filter((p) => p.estado === 'Disponible' && p.stock <= 5).length;
-  const agotados = PRODUCTOS_REPORTE.filter((p) => p.estado === 'Agotado').length;
-  const totalProductos = PRODUCTOS_REPORTE.length || 1;
-  const pNormal = ((normales - bajos) / totalProductos) * 100;
+  // Ventas (S/) y unidades por producto en el periodo
+  const ventasPorProducto = new Map();
+  let unidades = 0;
+  ventasPeriodo.forEach((v) =>
+    v.detalles.forEach((d) => {
+      ventasPorProducto.set(d.idProducto, (ventasPorProducto.get(d.idProducto) ?? 0) + d.total);
+      unidades += d.cantidad;
+    })
+  );
+
+  const productosReporte = datos.productos.map((p) => ({
+    nombre: p.nombre,
+    categoria: p.categoria,
+    ventas: ventasPorProducto.get(p.idproducto) ?? 0,
+    stock: p.stock,
+    estado: p.stock <= 0 ? 'Agotado' : p.estado,
+    bajo: p.necesitaReposicion && p.stock > 0,
+  }));
+
+  const ventasPorCategoria = [];
+  productosReporte.forEach((p) => {
+    const existente = ventasPorCategoria.find((c) => c.categoria === p.categoria);
+    if (existente) existente.ventas += p.ventas;
+    else ventasPorCategoria.push({ categoria: p.categoria, ventas: p.ventas });
+  });
+  ventasPorCategoria.sort((a, b) => b.ventas - a.ventas);
+
+  const ventasTotal = ventasPeriodo.reduce((s, v) => s + v.total, 0);
+  const activos = productosReporte.filter((p) => p.estado === 'Disponible').length;
+  const alertas = datos.productos.filter((p) => p.necesitaReposicion).length;
+
+  const maxVenta = Math.max(1, ...ventasPorCategoria.map((v) => v.ventas));
+
+  const bajos = productosReporte.filter((p) => p.estado === 'Disponible' && p.bajo).length;
+  const normales = productosReporte.filter((p) => p.estado === 'Disponible').length - bajos;
+  const agotados = productosReporte.filter((p) => p.estado === 'Agotado').length;
+  const totalProductos = productosReporte.length || 1;
+  const pNormal = (normales / totalProductos) * 100;
   const pBajo = (bajos / totalProductos) * 100;
   const pAgotado = (agotados / totalProductos) * 100;
 
@@ -68,8 +109,23 @@ function Reportes() {
               <option value="personalizado">Personalizado</option>
             </select>
           </label>
+          {periodo === 'personalizado' && (
+            <>
+              <label className="crud__campo reportes__campo-periodo">
+                Desde
+                <input type="date" value={desdeManual} onChange={(e) => setDesdeManual(e.target.value)} />
+              </label>
+              <label className="crud__campo reportes__campo-periodo">
+                Hasta
+                <input type="date" value={hastaManual} onChange={(e) => setHastaManual(e.target.value)} />
+              </label>
+            </>
+          )}
         </div>
       </div>
+
+      {error && <p className="crud__error">{error}</p>}
+      {cargando && <p>Cargando…</p>}
 
       <div className="crud__tarjetas">
         <StatCard icon={IconCash} color="#15803d" value={formatearSoles(ventasTotal)} label="Ventas" />
@@ -83,7 +139,7 @@ function Reportes() {
           <div className="crud__seccion">
             <h2 className="crud__titulo-form">Ventas por categoría</h2>
             <div className="reportes__barras">
-              {VENTAS_POR_CATEGORIA.map((item) => (
+              {ventasPorCategoria.map((item) => (
                 <div className="reportes__barra-fila" key={item.categoria}>
                   <span className="reportes__barra-label">{item.categoria}</span>
                   <div className="reportes__barra-pista">
@@ -138,7 +194,7 @@ function Reportes() {
               </tr>
             </thead>
             <tbody>
-              {PRODUCTOS_REPORTE.map((p) => (
+              {productosReporte.map((p) => (
                 <tr key={p.nombre}>
                   <td>{p.nombre}</td>
                   <td>{p.categoria}</td>

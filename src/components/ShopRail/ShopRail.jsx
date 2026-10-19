@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { IconHome, IconSearch, IconCart, IconUserCircle } from '../icons/icons.jsx';
+import { IconHome, IconSearch, IconCart } from '../icons/icons.jsx';
 import { contarItems, leerCarrito } from '../../utils/carrito.js';
 import './ShopRail.css';
 
@@ -50,10 +50,6 @@ function ShopRail() {
       >
         <IconCart size={22} />
         {cantidadCarrito > 0 && <span className="shop__rail-badge">{cantidadCarrito}</span>}
-      </Link>
-
-      <Link to="/login" className="shop__rail-avatar" title="Iniciar sesión / Crear cuenta">
-        <IconUserCircle size={22} />
       </Link>
     </aside>
   );

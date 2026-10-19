@@ -413,3 +413,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Estados de conexión con el backend ---- */
+.crud__btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.crud__campo input:disabled,
+.crud__campo select:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.crud__reintentar {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 7px;
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.crud__reintentar:hover {
+  background: #f1f5f9;
+}

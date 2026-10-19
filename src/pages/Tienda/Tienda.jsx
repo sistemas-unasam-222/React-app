@@ -1,7 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  IconUserCircle,
   IconArrowRight,
   IconChevronRight,
   IconCargador,
@@ -14,61 +12,27 @@ import {
 } from '../../components/icons/icons.jsx';
 import ShopRail from '../../components/ShopRail/ShopRail.jsx';
 import { agregarAlCarrito } from '../../utils/carrito.js';
+import { obtenerProductos } from '../../api/productos.js';
 import './Tienda.css';
 
 // Tienda pública (catálogo estilo "Shop" de Shopify, adaptado a artefactos
-// eléctricos y en español). Todo es visual/estático por ahora — los
-// productos de abajo son de ejemplo y los íconos son un marcador de
-// posición en vez de fotos reales.
-//
-// IMPORTANTE: la "forma" de cada producto (idProducto, nombre, precioVenta,
-// stock, categoria, calidad, estado) está pensada para calzar directo con
-// lo que devolverá el backend real (tabla `productos`, con `categorias`,
-// `calidad_productos` y `estado_producto` ya resueltos a texto). Cuando se
-// conecte el endpoint, solo hay que reemplazar el array PRODUCTOS por la
-// respuesta de `GET /api/productos` — el resto de la página no cambia.
-// Las 5 categorías de abajo son las reales de la base de datos, no
-// inventadas.
+// eléctricos y en español). Los productos vienen del backend
+// (GET /api/productos, ver src/api/productos.js).
 
-const CATEGORIAS = [
-  { nombre: 'Audio', icono: IconParlante, color: '#5433eb' },
-  { nombre: 'Accesorios', icono: IconBox, color: '#9333ea' },
-  { nombre: 'Carga eléctrica', icono: IconCargador, color: '#e8663c' },
-  { nombre: 'Conectividad', icono: IconCable, color: '#3b82c4' },
-  { nombre: 'Imagen y video', icono: IconCamara, color: '#1c9c6e' },
-];
+// Ícono y color de cada categoría conocida. Si el backend trae una
+// categoría que no está aquí, se muestra con el ícono/color genérico.
+const ESTILO_CATEGORIAS = {
+  Audio: { icono: IconParlante, color: '#5433eb' },
+  Accesorios: { icono: IconBox, color: '#9333ea' },
+  'Carga eléctrica': { icono: IconCargador, color: '#e8663c' },
+  Conectividad: { icono: IconCable, color: '#3b82c4' },
+  'Imagen y video': { icono: IconCamara, color: '#1c9c6e' },
+};
+const ESTILO_GENERICO = { icono: IconBox, color: '#64748b' };
 
-const ICONO_POR_CATEGORIA = Object.fromEntries(
-  CATEGORIAS.map(({ nombre, icono, color }) => [nombre, { icono, color }])
-);
-
-// Datos de ejemplo con nombres reales del catálogo de MS Cristian, con la
-// misma forma que tendrá la respuesta del backend. `estado` puede ser
-// 'Disponible', 'Agotado' o 'Deshabilitado' — los deshabilitados nunca se
-// muestran en la tienda pública (se filtran más abajo).
-const PRODUCTOS = [
-  { idProducto: 'P0008', nombre: 'Parlante JBL GO4', precioVenta: 69.99, stock: 25, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/parlante-jbl-go4.webp' },
-  { idProducto: 'P0031', nombre: 'Audífono T11 Movisum', precioVenta: 24.99, stock: 50, categoria: 'Audio', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/audifono-t11-movisum.webp' },
-  { idProducto: 'P0012', nombre: 'Parlante JBL Charge5', precioVenta: 99.99, stock: 0, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Agotado', imagen: '/img/productos/parlante-jbl-charge5.webp' },
-  { idProducto: 'P0043', nombre: 'Audífono Enjoy P1 Movisum', precioVenta: 44.99, stock: 20, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/audifono-enjoy-p1-movisum.webp' },
-
-  { idProducto: 'P0079', nombre: 'Cargador Samsung 45W TC', precioVenta: 24.99, stock: 50, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/cargador-samsung-45w.webp' },
-  { idProducto: 'P0061', nombre: 'Cargador 5V-2A Tronic', precioVenta: 9.99, stock: 100, categoria: 'Carga eléctrica', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/cargador-tronic-5v2a.webp' },
-  { idProducto: 'P0080', nombre: 'Cargador Tranyoo 120W TC', precioVenta: 29.99, stock: 40, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/cargador-tranyoo-120w.webp' },
-
-  { idProducto: 'P0089', nombre: 'USB Kingston 32 GB', precioVenta: 15.99, stock: 80, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/usb-kingston-32gb.webp' },
-  { idProducto: 'P0100', nombre: 'Memoria USB Kingston 64 GB', precioVenta: 25.99, stock: 70, categoria: 'Conectividad', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/usb-kingston-64gb.webp' },
-  { idProducto: 'P0092', nombre: 'USB SanDisk 16 GB', precioVenta: 13.99, stock: 90, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/usb-sandisk-16gb.webp' },
-
-  { idProducto: 'P0103', nombre: 'Cable auxiliar TSC0044 Romax', precioVenta: 9.99, stock: 100, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Disponible', imagen: '/img/productos/cable-auxiliar-romax.webp' },
-  { idProducto: 'P0110', nombre: 'Receptor bluetooth TAV0032', precioVenta: 15.99, stock: 200, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/receptor-bluetooth-tav0032.webp' },
-  { idProducto: 'P0112', nombre: 'Reloj digital BS-K2558 Bossney', precioVenta: 35.50, stock: 50, categoria: 'Accesorios', calidad: 'Gama Media', estado: 'Disponible', imagen: '/img/productos/reloj-digital-bossney.webp' },
-
-  { idProducto: 'P0113', nombre: 'DVD player LD-D5213HD Lidimi', precioVenta: 60.00, stock: 30, categoria: 'Imagen y video', calidad: 'Gama Alta', estado: 'Disponible', imagen: '/img/productos/dvd-player-lidimi.webp' },
-
-  // Ejemplo de producto deshabilitado: nunca aparece en la tienda pública.
-  { idProducto: 'P0999', nombre: 'Producto descontinuado', precioVenta: 19.99, stock: 5, categoria: 'Accesorios', calidad: 'Gama Baja', estado: 'Deshabilitado' },
-];
+function estiloCategoria(nombre) {
+  return ESTILO_CATEGORIAS[nombre] ?? ESTILO_GENERICO;
+}
 
 function formatearPrecio(precio) {
   return `S/ ${precio.toFixed(2)}`;
@@ -85,10 +49,10 @@ function normalizar(texto) {
 }
 
 // Agrupa los productos visibles (no deshabilitados) por categoría,
-// respetando el orden de CATEGORIAS.
-function agruparPorCategoria(productos) {
+// respetando el orden de la lista de categorías recibida.
+function agruparPorCategoria(productos, categorias) {
   const visibles = productos.filter((producto) => producto.estado !== 'Deshabilitado');
-  return CATEGORIAS.map(({ nombre }) => ({
+  return categorias.map(({ nombre }) => ({
     categoria: nombre,
     productos: visibles.filter((producto) => producto.categoria === nombre),
   })).filter((grupo) => grupo.productos.length > 0);
@@ -190,20 +154,47 @@ function Tienda() {
   const [idResaltado, setIdResaltado] = useState(null);
   const temporizadorResaltado = useRef(null);
 
-  const destacados = PRODUCTOS.filter((p) => p.estado === 'Disponible').slice(0, 3);
+  const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
+
+  function cargarProductos() {
+    setCargando(true);
+    setError(null);
+    obtenerProductos()
+      .then(setProductos)
+      .catch(() => setError('No se pudo cargar el catálogo. Revisa que el servidor esté encendido.'))
+      .finally(() => setCargando(false));
+  }
+
+  useEffect(() => {
+    cargarProductos();
+  }, []);
+
+  // Categorías que realmente tienen productos visibles, en orden alfabético
+  const categorias = useMemo(() => {
+    const nombres = new Set(
+      productos.filter((p) => p.estado !== 'Deshabilitado').map((p) => p.categoria)
+    );
+    return [...nombres]
+      .sort((a, b) => a.localeCompare(b, 'es'))
+      .map((nombre) => ({ nombre, ...estiloCategoria(nombre) }));
+  }, [productos]);
+
+  const destacados = productos.filter((p) => p.estado === 'Disponible').slice(0, 3);
 
   // Filtro en tiempo real: por texto (nombre, sin tildes) y por categoría
   // activa (si se hizo click en una de las píldoras). Ambos se combinan.
   const productosFiltrados = useMemo(() => {
     const termino = normalizar(busqueda);
-    return PRODUCTOS.filter((producto) => {
+    return productos.filter((producto) => {
       if (categoriaActiva && producto.categoria !== categoriaActiva) return false;
       if (termino && !normalizar(producto.nombre).includes(termino)) return false;
       return true;
     });
-  }, [busqueda, categoriaActiva]);
+  }, [productos, busqueda, categoriaActiva]);
 
-  const secciones = agruparPorCategoria(productosFiltrados);
+  const secciones = agruparPorCategoria(productosFiltrados, categorias);
   const hayFiltroActivo = busqueda.trim() !== '' || categoriaActiva !== null;
 
   function manejarAgregar(producto) {
@@ -246,18 +237,16 @@ function Tienda() {
     <div className="shop">
       <ShopRail />
 
-      <main className="shop__main">
-        <div className="shop__topbar">
-          <Link to="/login" className="shop__login-btn">
-            <IconUserCircle size={16} />
-            Iniciar sesión
-          </Link>
-        </div>
-
+      <main className={`shop__main ${hayFiltroActivo ? 'shop__main--buscando' : ''}`}>
         <section className="shop__hero">
+          {/* Mientras hay búsqueda o categoría activa, las tarjetas flotantes y
+              el título se pliegan para que el buscador suba y los resultados
+              se vean sin tener que bajar. Al limpiar el filtro, vuelven. */}
+          <div className="shop__hero-intro" aria-hidden={hayFiltroActivo}>
+            <div className="shop__hero-intro-contenido">
           <div className="shop__hero-cards">
             {destacados.map((producto, indice) => {
-              const { icono: Icono, color } = ICONO_POR_CATEGORIA[producto.categoria];
+              const { icono: Icono, color } = estiloCategoria(producto.categoria);
               return (
                 <div
                   className={`shop__hero-card shop__hero-card--${indice}`}
@@ -286,6 +275,8 @@ function Tienda() {
           <h1 className="shop__wordmark">
             MS Cristian<span>.</span>
           </h1>
+            </div>
+          </div>
 
           <form className="shop__search" onSubmit={manejarBuscar}>
             <input
@@ -300,7 +291,7 @@ function Tienda() {
           </form>
 
           <div className="shop__categorias">
-            {CATEGORIAS.map(({ nombre, icono: Icono, color }) => {
+            {categorias.map(({ nombre, icono: Icono, color }) => {
               const activa = categoriaActiva === nombre;
               return (
                 <button
@@ -324,6 +315,21 @@ function Tienda() {
         </section>
 
         <div id="shop-catalogo">
+          {cargando && <p className="shop__estado">Cargando productos…</p>}
+
+          {error && (
+            <div className="shop__estado shop__estado--error">
+              <p>{error}</p>
+              <button type="button" className="shop__filtro-limpiar" onClick={cargarProductos}>
+                Reintentar
+              </button>
+            </div>
+          )}
+
+          {!cargando && !error && productos.length === 0 && (
+            <p className="shop__estado">Todavía no hay productos en el catálogo.</p>
+          )}
+
           {hayFiltroActivo && (
             <div className="shop__filtro-info">
               <span>

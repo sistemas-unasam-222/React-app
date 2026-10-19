@@ -1,47 +1,88 @@
+import { useEffect, useState } from 'react';
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconBox, IconCheck, IconAlertTriangle, IconCash } from '../../components/icons/icons.jsx';
 import { claseBadgeEstado } from '../../utils/badges.js';
+import {
+  actualizarProducto,
+  crearProducto,
+  eliminarProducto,
+  listarProductosAdmin,
+} from '../../api/productos.js';
+import {
+  listarCalidadesProducto,
+  listarCategorias,
+  listarEstadosProducto,
+} from '../../api/catalogos.js';
 
 function formatearSoles(valor) {
   return `S/ ${(Number(valor) || 0).toFixed(2)}`;
 }
 
-// Réplica de productos.html. Usa las mismas 5 categorías reales y los
-// mismos 3 niveles de calidad/estado que el resto del proyecto (Tienda,
-// Categorías, Calidad, Estado), para que todo calce cuando se conecte al
-// backend real.
-const CATEGORIAS = ['Audio', 'Accesorios', 'Carga eléctrica', 'Conectividad', 'Imagen y video'];
-const CALIDADES = ['Gama Baja', 'Gama Media', 'Gama Alta'];
-const ESTADOS = ['Disponible', 'Agotado', 'Deshabilitado'];
+const VALORES_VACIOS = {
+  idproducto: '',
+  nombre: '',
+  precioCompra: '',
+  precioVenta: '',
+  stock: '',
+  stockMinimo: '',
+  idCategoria: '',
+  idCalidad: '',
+  idEstado: '',
+};
 
+// Validación en el navegador antes de enviar (el backend vuelve a validar).
+function validarProducto(f, editando) {
+  if (!editando && !/^[A-Za-z0-9]{1,8}$/.test(f.idproducto.trim())) {
+    return 'El código debe tener de 1 a 8 letras o números (ej: P0000003).';
+  }
+  if (!f.nombre.trim()) return 'El nombre es obligatorio.';
+  if (f.precioCompra === '' || Number(f.precioCompra) < 0) return 'Ingresa un precio de compra válido.';
+  if (f.precioVenta === '' || Number(f.precioVenta) <= 0) return 'El precio de venta debe ser mayor a 0.';
+  if (f.stockMinimo !== '' && Number(f.stockMinimo) < 0) return 'El stock mínimo no puede ser negativo.';
+  if (!editando && f.stock !== '' && Number(f.stock) < 0) return 'El stock inicial no puede ser negativo.';
+  if (!f.idCategoria || !f.idCalidad || !f.idEstado) return 'Selecciona categoría, calidad y estado.';
+  return null;
+}
+
+// Gestión de productos conectada al backend (GET/POST/PATCH/DELETE /api/productos).
 function Productos() {
+  const [categorias, setCategorias] = useState([]);
+  const [estados, setEstados] = useState([]);
+  const [calidades, setCalidades] = useState([]);
+
+  // Opciones de los selectores, desde el backend
+  useEffect(() => {
+    listarCategorias().then(setCategorias).catch(() => setCategorias([]));
+    listarEstadosProducto().then(setEstados).catch(() => setEstados([]));
+    listarCalidadesProducto().then(setCalidades).catch(() => setCalidades([]));
+  }, []);
+
   return (
     <CrudPage
       icon={IconBox}
       colorIcono="#eab308"
       titulo="Productos"
       subtitulo="Gestión del catálogo de productos"
-      prefijoId="P"
+      cargar={listarProductosAdmin}
+      crear={crearProducto}
+      actualizar={actualizarProducto}
+      eliminar={eliminarProducto}
+      validar={validarProducto}
+      mensajeConfirmarEliminar="¿Eliminar este producto? Esta acción no se puede deshacer."
       campos={[
-        { name: 'nombre', label: 'Nombre', placeholder: 'Ej: Parlante JBL GO4', required: true },
-        { name: 'precioCompra', label: 'Precio Compra S/', type: 'number', placeholder: '0.00', required: true },
-        { name: 'precioVenta', label: 'Precio Venta S/', type: 'number', placeholder: '0.00', required: true },
-        { name: 'stockMinimo', label: 'Stock Mínimo', type: 'number', step: '1', placeholder: '5' },
-        { name: 'categoria', label: 'Categoría', type: 'select', options: CATEGORIAS, required: true },
-        { name: 'calidad', label: 'Calidad', type: 'select', options: CALIDADES, required: true },
-        { name: 'estado', label: 'Estado', type: 'select', options: ESTADOS, required: true },
+        { name: 'idproducto', label: 'Código', placeholder: 'Ej: P0000003', required: true, maxLength: 8, bloqueadoAlEditar: true },
+        { name: 'nombre', label: 'Nombre', placeholder: 'Ej: Parlante JBL GO4', required: true, maxLength: 100 },
+        { name: 'precioCompra', label: 'Precio Compra S/', type: 'number', placeholder: '0.00', min: 0, required: true },
+        { name: 'precioVenta', label: 'Precio Venta S/', type: 'number', placeholder: '0.00', min: 0, required: true },
+        { name: 'stock', label: 'Stock inicial', type: 'number', step: '1', min: 0, placeholder: '0', bloqueadoAlEditar: true },
+        { name: 'stockMinimo', label: 'Stock Mínimo', type: 'number', step: '1', min: 0, placeholder: '5' },
+        { name: 'idCategoria', label: 'Categoría', type: 'select', options: categorias, required: true },
+        { name: 'idCalidad', label: 'Calidad', type: 'select', options: calidades, required: true },
+        { name: 'idEstado', label: 'Estado', type: 'select', options: estados, required: true },
       ]}
-      valoresVacios={{
-        nombre: '',
-        precioCompra: '',
-        precioVenta: '',
-        stock: 0,
-        stockMinimo: '',
-        categoria: '',
-        calidad: '',
-        estado: '',
-      }}
+      valoresVacios={VALORES_VACIOS}
       columnas={[
+        { key: 'idproducto', label: 'Código' },
         { key: 'nombre', label: 'Nombre' },
         { key: 'precioCompra', label: 'P. Compra', render: (fila) => formatearSoles(fila.precioCompra) },
         { key: 'precioVenta', label: 'P. Venta', render: (fila) => formatearSoles(fila.precioVenta) },
@@ -49,24 +90,18 @@ function Productos() {
           key: 'stock',
           label: 'Stock',
           render: (fila) => (
-            <span style={Number(fila.stock) <= Number(fila.stockMinimo) ? { color: '#b91c1c', fontWeight: 700 } : undefined}>
+            <span style={fila.necesitaReposicion ? { color: '#b91c1c', fontWeight: 700 } : undefined}>
               {fila.stock}
             </span>
           ),
         },
         { key: 'categoria', label: 'Categoría' },
+        { key: 'calidad', label: 'Calidad' },
         {
           key: 'estado',
           label: 'Estado',
           render: (fila) => <span className={`crud__badge ${claseBadgeEstado(fila.estado)}`}>{fila.estado}</span>,
         },
-      ]}
-      datosIniciales={[
-        { id: 'P0008', nombre: 'Parlante JBL GO4', precioCompra: 48, precioVenta: 69.99, stock: 25, stockMinimo: 5, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Disponible' },
-        { id: 'P0031', nombre: 'Audífono T11 Movisum', precioCompra: 14, precioVenta: 24.99, stock: 50, stockMinimo: 10, categoria: 'Audio', calidad: 'Gama Baja', estado: 'Disponible' },
-        { id: 'P0012', nombre: 'Parlante JBL Charge5', precioCompra: 70, precioVenta: 99.99, stock: 0, stockMinimo: 5, categoria: 'Audio', calidad: 'Gama Alta', estado: 'Agotado' },
-        { id: 'P0079', nombre: 'Cargador Samsung 45W TC', precioCompra: 16, precioVenta: 24.99, stock: 3, stockMinimo: 10, categoria: 'Carga eléctrica', calidad: 'Gama Alta', estado: 'Disponible' },
-        { id: 'P0089', nombre: 'USB Kingston 32 GB', precioCompra: 9, precioVenta: 15.99, stock: 80, stockMinimo: 15, categoria: 'Conectividad', calidad: 'Gama Media', estado: 'Disponible' },
       ]}
       calcularEstadisticas={(datos) => {
         const valorInventario = datos.reduce(
@@ -84,7 +119,7 @@ function Productos() {
           {
             icon: IconAlertTriangle,
             color: '#b91c1c',
-            value: datos.filter((d) => Number(d.stock) <= Number(d.stockMinimo)).length,
+            value: datos.filter((d) => d.necesitaReposicion).length,
             label: 'Stock bajo mínimo',
           },
           { icon: IconCash, color: '#b45309', value: formatearSoles(valorInventario), label: 'Valor inventario' },

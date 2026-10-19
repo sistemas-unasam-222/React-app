@@ -1,12 +1,21 @@
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconCash, IconArrowRight } from '../../components/icons/icons.jsx';
+import { actualizarMovimiento, crearMovimiento, listarMovimientosActuales } from '../../api/caja.js';
 
 function formatearSoles(valor) {
   return `S/ ${(Number(valor) || 0).toFixed(2)}`;
 }
 
-// Réplica de movimientos.html: ingresos/egresos manuales de caja durante
-// el turno actual.
+function validarMovimiento(f, editando) {
+  if (!editando && !f.tipo) return 'Selecciona el tipo de movimiento.';
+  if (!editando && !(Number(f.monto) > 0)) return 'El monto debe ser mayor a 0.';
+  if (!f.descripcion.trim()) return 'El motivo es obligatorio.';
+  return null;
+}
+
+// Ingresos/egresos manuales del turno de caja abierto, conectados al backend
+// (/api/movimientos-caja). Se guardan como monto positivo (ingreso) o negativo
+// (egreso). Solo se puede corregir el motivo; el backend no elimina movimientos.
 function Movimientos() {
   return (
     <CrudPage
@@ -14,13 +23,16 @@ function Movimientos() {
       colorIcono="#0ea5e9"
       titulo="Movimientos de Caja"
       subtitulo="Historial de movimientos del turno actual"
-      prefijoId="MOV"
+      cargar={listarMovimientosActuales}
+      crear={crearMovimiento}
+      actualizar={actualizarMovimiento}
+      validar={validarMovimiento}
       campos={[
-        { name: 'tipo', label: 'Tipo de Movimiento', type: 'select', options: ['Ingreso', 'Egreso'], required: true },
-        { name: 'monto', label: 'Monto S/.', type: 'number', placeholder: '0.00', required: true },
+        { name: 'tipo', label: 'Tipo de Movimiento', type: 'select', options: ['Ingreso', 'Egreso'], required: true, bloqueadoAlEditar: true },
+        { name: 'monto', label: 'Monto S/.', type: 'number', placeholder: '0.00', min: 0, required: true, bloqueadoAlEditar: true },
         { name: 'descripcion', label: 'Motivo / Descripción', type: 'textarea', placeholder: 'Ej: Vuelto insuficiente, se agregó efectivo', required: true },
       ]}
-      valoresVacios={{ tipo: '', monto: '', descripcion: '', hora: '' }}
+      valoresVacios={{ tipo: '', monto: '', descripcion: '' }}
       columnas={[
         { key: 'hora', label: 'Hora' },
         {
@@ -34,10 +46,6 @@ function Movimientos() {
         },
         { key: 'monto', label: 'Monto', render: (fila) => formatearSoles(fila.monto) },
         { key: 'descripcion', label: 'Descripción' },
-      ]}
-      datosIniciales={[
-        { id: 'MOV-001', hora: '09:15', tipo: 'Ingreso', monto: 100, descripcion: 'Apertura de caja' },
-        { id: 'MOV-002', hora: '11:40', tipo: 'Egreso', monto: 25, descripcion: 'Compra de útiles de limpieza' },
       ]}
       calcularEstadisticas={(datos) => [
         {

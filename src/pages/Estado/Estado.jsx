@@ -1,10 +1,10 @@
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconClipboard, IconCheck, IconBox } from '../../components/icons/icons.jsx';
+import { listarEstadosAdmin } from '../../api/clasificaciones.js';
 import { claseBadgeEstado } from '../../utils/badges.js';
 
-// Réplica de EstadoProducto.html (sales-app): gestiona los estados
-// disponibles para los productos (Disponible / Agotado / Deshabilitado).
-// Mismo patrón visual que calidad.css — ver CrudPage.
+// Estados de producto conectados al backend (GET /api/estado-producto). El
+// backend solo permite consultarlos: no se pueden crear, editar ni eliminar.
 function Estado() {
   return (
     <CrudPage
@@ -12,7 +12,7 @@ function Estado() {
       colorIcono="#15803d"
       titulo="Estado de Producto"
       subtitulo="Gestión de estados disponibles para los productos"
-      prefijoId="EST"
+      cargar={listarEstadosAdmin}
       campos={[{ name: 'estado', label: 'Estado', placeholder: 'Ej: Disponible', required: true }]}
       valoresVacios={{ estado: '' }}
       columnas={[
@@ -22,11 +22,6 @@ function Estado() {
           render: (fila) => <span className={`crud__badge ${claseBadgeEstado(fila.estado)}`}>{fila.estado}</span>,
         },
         { key: 'productos', label: 'Productos' },
-      ]}
-      datosIniciales={[
-        { id: 'EST-001', estado: 'Disponible', productos: 89 },
-        { id: 'EST-002', estado: 'Agotado', productos: 14 },
-        { id: 'EST-003', estado: 'Deshabilitado', productos: 8 },
       ]}
       calcularEstadisticas={(datos) => [
         { icon: IconCheck, color: '#2563eb', value: datos.length, label: 'Total estados' },

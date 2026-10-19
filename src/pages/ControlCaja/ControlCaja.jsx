@@ -1,58 +1,148 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/CrudPage/CrudPage.jsx';
 import { IconCash } from '../../components/icons/icons.jsx';
+import {
+  abrirTurno,
+  cerrarTurno,
+  listarCajasOpciones,
+  listarColaboradoresOpciones,
+  listarMovimientosDeTurno,
+  obtenerTurnoAbierto,
+  totalVentasDesde,
+} from '../../api/caja.js';
+import { mensajeDeError } from '../../api/errores.js';
 import './ControlCaja.css';
 
 function formatearSoles(valor) {
   return `S/ ${(Number(valor) || 0).toFixed(2)}`;
 }
 
-// Réplica simplificada de controlCaja.html: apertura y cierre de turno de
-// caja (arqueo). La diferencia se calcula igual que el original —
-// físico real menos (monto inicial + ventas acumuladas) — y la
-// justificación solo se exige cuando hay una diferencia.
+function formatearHora(fechaIso) {
+  return new Date(fechaIso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+}
+
+// Apertura y cierre de turno de caja (arqueo), conectado al backend
+// (/api/turnos-caja). Lo esperado en caja es: monto inicial + ventas desde la
+// apertura + movimientos manuales (ingresos suman, egresos restan). La
+// diferencia de arqueo es lo encontrado físicamente menos lo esperado. El
+// backend no guarda la justificación: solo se exige en pantalla.
 function ControlCaja() {
-  const [turnoAbierto, setTurnoAbierto] = useState(false);
-  const [cajaFisica, setCajaFisica] = useState('Caja Principal');
+  const [cargando, setCargando] = useState(true);
+  const [turno, setTurno] = useState(null);
+  const [ventasAcumuladas, setVentasAcumuladas] = useState(0);
+  const [movimientosNeto, setMovimientosNeto] = useState(0);
+  const [cajas, setCajas] = useState([]);
+  const [colaboradores, setColaboradores] = useState([]);
+  const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
+
+  const [idCaja, setIdCaja] = useState('');
+  const [idColaborador, setIdColaborador] = useState('');
   const [montoInicial, setMontoInicial] = useState('100.00');
-  const [horaApertura, setHoraApertura] = useState('');
-  const ventasAcumuladas = 0; // Vendrá del módulo de Ventas cuando esté conectado.
 
   const [montoFisicoReal, setMontoFisicoReal] = useState('');
   const [justificacion, setJustificacion] = useState('');
 
-  function aperturarTurno(evento) {
-    evento.preventDefault();
-    setHoraApertura(new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }));
-    setTurnoAbierto(true);
+  async function cargarTotalesDelTurno(t) {
+    const [ventas, movimientos] = await Promise.all([
+      totalVentasDesde(t.apertura),
+      listarMovimientosDeTurno(t.idTurnoCaja),
+    ]);
+    setVentasAcumuladas(ventas);
+    setMovimientosNeto(movimientos.reduce((s, m) => s + Number(m.monto ?? 0), 0));
   }
 
-  const esperado = Number(montoInicial) + ventasAcumuladas;
-  const diferencia = montoFisicoReal === '' ? 0 : Number(montoFisicoReal) - esperado;
-  const hayDiferencia = montoFisicoReal !== '' && diferencia !== 0;
+  useEffect(() => {
+    listarCajasOpciones().then(setCajas).catch(() => setCajas([]));
+    listarColaboradoresOpciones().then(setColaboradores).catch(() => setColaboradores([]));
+    obtenerTurnoAbierto()
+      .then(async (t) => {
+        setTurno(t);
+        if (t) await cargarTotalesDelTurno(t);
+      })
+      .catch((e) => setError(mensajeDeError(e)))
+      .finally(() => setCargando(false));
+  }, []);
 
-  function cerrarTurno(evento) {
+  async function aperturarTurno(evento) {
     evento.preventDefault();
-    if (hayDiferencia && !justificacion) return;
-    setTurnoAbierto(false);
-    setMontoFisicoReal('');
-    setJustificacion('');
+    if (!idCaja || !idColaborador) {
+      setError('Selecciona la caja y el colaborador responsable.');
+      return;
+    }
+    setError('');
+    setGuardando(true);
+    try {
+      const nuevo = await abrirTurno({ idCaja, idColaborador, montoInicial });
+      setTurno(nuevo);
+      setVentasAcumuladas(0);
+      setMovimientosNeto(0);
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo abrir el turno (puede que esa caja ya tenga un turno abierto).'));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  const esperado = Number(turno?.montoInicial ?? 0) + ventasAcumuladas + movimientosNeto;
+  const diferencia = montoFisicoReal === '' ? 0 : Number(montoFisicoReal) - esperado;
+  const hayDiferencia = montoFisicoReal !== '' && Math.abs(diferencia) >= 0.005;
+
+  async function manejarCierre(evento) {
+    evento.preventDefault();
+    if (hayDiferencia && !justificacion.trim()) {
+      setError('Justifica la diferencia de arqueo.');
+      return;
+    }
+    setError('');
+    setGuardando(true);
+    try {
+      await cerrarTurno(turno.idTurnoCaja, { montoFinal: montoFisicoReal, montoFinalSistema: esperado });
+      setTurno(null);
+      setMontoFisicoReal('');
+      setJustificacion('');
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo cerrar el turno.'));
+    } finally {
+      setGuardando(false);
+    }
   }
 
   return (
     <div className="crud">
       <PageHeader icon={IconCash} color="#0ea5e9" title="Control de Caja" subtitle="Apertura y cierre de turno" />
 
-      {!turnoAbierto ? (
+      {cargando ? (
+        <p>Cargando…</p>
+      ) : !turno ? (
         <form className="crud__main control-caja__panel" onSubmit={aperturarTurno}>
           <div className="crud__seccion">
             <h2 className="crud__titulo-form">Aperturar Turno de Caja</h2>
             <div className="crud__campos">
               <label className="crud__campo">
                 Caja Física
-                <select value={cajaFisica} onChange={(e) => setCajaFisica(e.target.value)}>
-                  <option>Caja Principal</option>
-                  <option>Caja Secundaria</option>
+                <select value={idCaja} onChange={(e) => setIdCaja(e.target.value)} required>
+                  <option value="" disabled>
+                    Seleccione…
+                  </option>
+                  {cajas.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="crud__campo">
+                Colaborador responsable
+                <select value={idColaborador} onChange={(e) => setIdColaborador(e.target.value)} required>
+                  <option value="" disabled>
+                    Seleccione…
+                  </option>
+                  {colaboradores.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="crud__campo">
@@ -60,35 +150,43 @@ function ControlCaja() {
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={montoInicial}
                   onChange={(e) => setMontoInicial(e.target.value)}
                   required
                 />
               </label>
             </div>
+            {error && <p className="crud__error">{error}</p>}
           </div>
           <div className="crud__seccion crud__botones">
-            <button type="submit" className="crud__btn crud__btn--guardar">
-              Aperturar Turno
+            <button type="submit" className="crud__btn crud__btn--guardar" disabled={guardando}>
+              {guardando ? 'Abriendo…' : 'Aperturar Turno'}
             </button>
           </div>
         </form>
       ) : (
-        <form className="crud__main control-caja__panel" onSubmit={cerrarTurno}>
+        <form className="crud__main control-caja__panel" onSubmit={manejarCierre}>
           <div className="crud__seccion">
             <h2 className="crud__titulo-form">Cierre de Caja y Arqueo</h2>
             <div className="control-caja__resumen">
               <span>
-                <strong>Caja:</strong> {cajaFisica}
+                <strong>Caja:</strong> {turno.nombreCaja}
               </span>
               <span>
-                <strong>Hora apertura:</strong> {horaApertura}
+                <strong>Hora apertura:</strong> {formatearHora(turno.apertura)}
               </span>
               <span>
-                <strong>Monto inicial:</strong> {formatearSoles(montoInicial)}
+                <strong>Monto inicial:</strong> {formatearSoles(turno.montoInicial)}
               </span>
               <span>
                 <strong>Ventas acumuladas:</strong> {formatearSoles(ventasAcumuladas)}
+              </span>
+              <span>
+                <strong>Movimientos (neto):</strong> {formatearSoles(movimientosNeto)}
+              </span>
+              <span>
+                <strong>Esperado en caja:</strong> {formatearSoles(esperado)}
               </span>
             </div>
             <div className="crud__campos">
@@ -97,6 +195,7 @@ function ControlCaja() {
                 <input
                   type="number"
                   step="0.01"
+                  min="0"
                   value={montoFisicoReal}
                   onChange={(e) => setMontoFisicoReal(e.target.value)}
                   required
@@ -123,10 +222,11 @@ function ControlCaja() {
                 />
               </label>
             )}
+            {error && <p className="crud__error">{error}</p>}
           </div>
           <div className="crud__seccion crud__botones">
-            <button type="submit" className="crud__btn crud__btn--guardar">
-              Cerrar Turno
+            <button type="submit" className="crud__btn crud__btn--guardar" disabled={guardando}>
+              {guardando ? 'Cerrando…' : 'Cerrar Turno'}
             </button>
           </div>
         </form>

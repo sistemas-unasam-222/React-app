@@ -1,8 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Tienda from './pages/Tienda/Tienda.jsx';
 import Carrito from './pages/Carrito/Carrito.jsx';
-import Login from './pages/Login/Login.jsx';
-import MiCuenta from './pages/MiCuenta/MiCuenta.jsx';
 import AdminLogin from './pages/AdminLogin/AdminLogin.jsx';
 import Inicio from './pages/Inicio/Inicio.jsx';
 import Estado from './pages/Estado/Estado.jsx';
@@ -27,8 +25,6 @@ function App() {
       {/* Tienda en línea (pública) — clientes */}
       <Route path="/" element={<Tienda />} />
       <Route path="/carrito" element={<Carrito />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/mi-cuenta" element={<MiCuenta />} />
 
       {/* Panel interno (Dueño/Cajero) — personal del negocio */}
       <Route path="/admin/login" element={<AdminLogin />} />

@@ -1,58 +1,147 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader, StatCard } from '../../components/CrudPage/CrudPage.jsx';
 import { IconCart, IconCheck, IconCash, IconTrash, IconPlus } from '../../components/icons/icons.jsx';
+import { listarVentas, obtenerTurnoAbierto, registrarVenta } from '../../api/ventas.js';
+import { listarProductosAdmin } from '../../api/productos.js';
+import { listarClientes } from '../../api/clientes.js';
+import { listarMetodosPago, listarTiposComprobante } from '../../api/catalogos.js';
+import { mensajeDeError } from '../../api/errores.js';
 import '../Compras/Compras.css';
-
-const PRODUCTOS_CATALOGO = [
-  { nombre: 'Parlante JBL GO4', precioVenta: 69.99 },
-  { nombre: 'Cargador Samsung 45W TC', precioVenta: 24.99 },
-  { nombre: 'USB Kingston 32 GB', precioVenta: 15.99 },
-  { nombre: 'Audífono T11 Movisum', precioVenta: 24.99 },
-];
 
 function formatearSoles(valor) {
   return `S/ ${(Number(valor) || 0).toFixed(2)}`;
 }
 
-// Réplica simplificada de ventas.html (el POS). El original arma el
-// carrito en JS, calcula IGV al 18% y muestra el vuelto — se conserva esa
-// misma lógica, pero sin las funciones de "pausar venta" ni el buscador
-// con autocompletado por ahora.
+// Punto de venta conectado al backend (POST /api/ventas). El backend toma el
+// precio de la base de datos, descuenta el stock y calcula el IGV: los precios
+// de venta ya lo incluyen (subtotal = total / 1.18). Hace falta un turno de
+// caja abierto para vender.
 function Ventas() {
-  const [carrito, setCarrito] = useState([]);
-  const [productoSeleccionado, setProductoSeleccionado] = useState('');
-  const [metodoPago, setMetodoPago] = useState('Efectivo');
-  const [montoRecibido, setMontoRecibido] = useState('');
+  const [productos, setProductos] = useState([]);
+  const [clientes, setClientes] = useState([]);
+  const [metodos, setMetodos] = useState([]);
+  const [comprobantes, setComprobantes] = useState([]);
+  const [turno, setTurno] = useState(null);
+  const [turnoCargado, setTurnoCargado] = useState(false);
   const [historial, setHistorial] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [guardando, setGuardando] = useState(false);
+
+  const [carrito, setCarrito] = useState([]);
+  const [idProductoSel, setIdProductoSel] = useState('');
+  const [idCliente, setIdCliente] = useState('');
+  const [idComprobante, setIdComprobante] = useState('');
+  const [idMetodo, setIdMetodo] = useState('');
+  const [montoRecibido, setMontoRecibido] = useState('');
+
+  async function cargarHistorial() {
+    try {
+      setHistorial(await listarVentas());
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  function cargarProductos() {
+    listarProductosAdmin().then(setProductos).catch(() => setProductos([]));
+  }
+
+  useEffect(() => {
+    cargarProductos();
+    listarClientes()
+      .then((lista) =>
+        setClientes(
+          lista.map((c) => ({
+            value: String(c.id),
+            label: `${c.numeroDoc} — ${[c.nombres, c.apellidoPa, c.apellidoMa].filter(Boolean).join(' ')}`,
+          }))
+        )
+      )
+      .catch(() => setClientes([]));
+    listarMetodosPago().then(setMetodos).catch(() => setMetodos([]));
+    listarTiposComprobante().then(setComprobantes).catch(() => setComprobantes([]));
+    obtenerTurnoAbierto()
+      .then(setTurno)
+      .catch(() => setTurno(null))
+      .finally(() => setTurnoCargado(true));
+    listarVentas()
+      .then(setHistorial)
+      .catch((e) => setError(mensajeDeError(e)))
+      .finally(() => setCargando(false));
+  }, []);
+
+  const vendibles = productos.filter((p) => p.estado === 'Disponible' && p.stock > 0);
 
   function agregarAlCarrito() {
-    const producto = PRODUCTOS_CATALOGO.find((p) => p.nombre === productoSeleccionado);
+    const producto = productos.find((p) => p.idproducto === idProductoSel);
     if (!producto) return;
     setCarrito((actual) => {
-      const existente = actual.find((i) => i.nombre === producto.nombre);
+      const existente = actual.find((i) => i.idProducto === producto.idproducto);
       if (existente) {
-        return actual.map((i) => (i.nombre === producto.nombre ? { ...i, cantidad: i.cantidad + 1 } : i));
+        if (existente.cantidad >= producto.stock) return actual; // no pasar del stock
+        return actual.map((i) => (i.idProducto === producto.idproducto ? { ...i, cantidad: i.cantidad + 1 } : i));
       }
-      return [...actual, { nombre: producto.nombre, precio: producto.precioVenta, cantidad: 1 }];
+      return [
+        ...actual,
+        { idProducto: producto.idproducto, nombre: producto.nombre, precio: producto.precioVenta, cantidad: 1 },
+      ];
     });
-    setProductoSeleccionado('');
+    setIdProductoSel('');
   }
 
   function quitarDelCarrito(indice) {
     setCarrito((actual) => actual.filter((_, i) => i !== indice));
   }
 
-  const subtotal = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
-  const igv = subtotal * 0.18;
-  const total = subtotal + igv;
+  // Los precios ya incluyen IGV: el total es la suma y el subtotal se deduce
+  const total = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
+  const subtotal = total / 1.18;
+  const igv = total - subtotal;
   const vuelto = Number(montoRecibido) - total;
 
-  function cobrar() {
-    if (carrito.length === 0 || Number(montoRecibido) < total) return;
-    const codigo = `V-${String(historial.length + 1).padStart(3, '0')}`;
-    setHistorial((actual) => [...actual, { codigo, items: carrito.length, metodoPago, total }]);
-    setCarrito([]);
-    setMontoRecibido('');
+  async function cobrar() {
+    setAviso('');
+    if (!turno) {
+      setError('No hay un turno de caja abierto. Abre la caja antes de vender.');
+      return;
+    }
+    if (carrito.length === 0) {
+      setError('El carrito está vacío.');
+      return;
+    }
+    if (!idCliente || !idComprobante || !idMetodo) {
+      setError('Selecciona cliente, comprobante y método de pago.');
+      return;
+    }
+    if (Number(montoRecibido) < total) {
+      setError('El monto recibido es menor al total a pagar.');
+      return;
+    }
+    setError('');
+    setGuardando(true);
+    try {
+      const resultado = await registrarVenta({
+        idTurnoCaja: turno.idTurnoCaja,
+        idCliente,
+        idTipoComprobante: idComprobante,
+        idMetodoPago: idMetodo,
+        montoRecibido,
+        carrito,
+      });
+      setAviso(`Venta registrada. Vuelto: ${formatearSoles(resultado.vuelto)}`);
+      setCarrito([]);
+      setMontoRecibido('');
+      await cargarHistorial();
+      cargarProductos(); // el stock bajó
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo registrar la venta (revisa el stock y el turno de caja).'));
+    } finally {
+      setGuardando(false);
+    }
   }
 
   return (
@@ -60,7 +149,7 @@ function Ventas() {
       <PageHeader icon={IconCart} color="#ef4444" title="Ventas" subtitle="Punto de venta (POS)" />
 
       <div className="crud__tarjetas">
-        <StatCard icon={IconCheck} color="#2563eb" value={historial.length} label="Ventas del turno" />
+        <StatCard icon={IconCheck} color="#2563eb" value={historial.length} label="Ventas registradas" />
         <StatCard
           icon={IconCash}
           color="#15803d"
@@ -70,18 +159,22 @@ function Ventas() {
       </div>
 
       <div className="crud__main">
+        {turnoCargado && !turno && (
+          <p className="crud__error">No hay un turno de caja abierto: no se podrán registrar ventas hasta abrir la caja.</p>
+        )}
+
         <div className="crud__seccion compras__detalle">
           <h2 className="crud__titulo-form">Agregar producto al carrito</h2>
           <div className="compras__fila-agregar">
             <label className="crud__campo">
               Producto
-              <select value={productoSeleccionado} onChange={(e) => setProductoSeleccionado(e.target.value)}>
+              <select value={idProductoSel} onChange={(e) => setIdProductoSel(e.target.value)}>
                 <option value="" disabled>
                   Seleccione…
                 </option>
-                {PRODUCTOS_CATALOGO.map((p) => (
-                  <option key={p.nombre} value={p.nombre}>
-                    {p.nombre} — {formatearSoles(p.precioVenta)}
+                {vendibles.map((p) => (
+                  <option key={p.idproducto} value={p.idproducto}>
+                    {p.nombre} — {formatearSoles(p.precioVenta)} (stock {p.stock})
                   </option>
                 ))}
               </select>
@@ -105,7 +198,7 @@ function Ventas() {
               </thead>
               <tbody>
                 {carrito.map((item, indice) => (
-                  <tr key={indice}>
+                  <tr key={item.idProducto}>
                     <td>{item.nombre}</td>
                     <td>{formatearSoles(item.precio)}</td>
                     <td>{item.cantidad}</td>
@@ -132,11 +225,42 @@ function Ventas() {
           <h2 className="crud__titulo-form">Cobro</h2>
           <div className="crud__campos">
             <label className="crud__campo">
+              Cliente
+              <select value={idCliente} onChange={(e) => setIdCliente(e.target.value)}>
+                <option value="" disabled>
+                  Seleccione…
+                </option>
+                {clientes.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="crud__campo">
+              Comprobante
+              <select value={idComprobante} onChange={(e) => setIdComprobante(e.target.value)}>
+                <option value="" disabled>
+                  Seleccione…
+                </option>
+                {comprobantes.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="crud__campo">
               Método de Pago
-              <select value={metodoPago} onChange={(e) => setMetodoPago(e.target.value)}>
-                <option>Efectivo</option>
-                <option>Yape / Plin</option>
-                <option>Tarjeta</option>
+              <select value={idMetodo} onChange={(e) => setIdMetodo(e.target.value)}>
+                <option value="" disabled>
+                  Seleccione…
+                </option>
+                {metodos.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="crud__campo">
@@ -144,6 +268,7 @@ function Ventas() {
               <input
                 type="number"
                 step="0.10"
+                min="0"
                 value={montoRecibido}
                 onChange={(e) => setMontoRecibido(e.target.value)}
                 placeholder="0.00"
@@ -154,11 +279,13 @@ function Ventas() {
               <input type="text" value={vuelto > 0 ? formatearSoles(vuelto) : 'S/ 0.00'} disabled />
             </label>
           </div>
+          {error && <p className="crud__error">{error}</p>}
+          {aviso && <p>{aviso}</p>}
         </div>
 
         <div className="crud__seccion crud__botones">
-          <button type="button" className="crud__btn crud__btn--guardar" onClick={cobrar}>
-            Cobrar
+          <button type="button" className="crud__btn crud__btn--guardar" onClick={cobrar} disabled={guardando}>
+            {guardando ? 'Cobrando…' : 'Cobrar'}
           </button>
         </div>
 
@@ -167,21 +294,27 @@ function Ventas() {
             <thead>
               <tr>
                 <th>Código</th>
-                <th>Ítems</th>
+                <th>Cliente</th>
+                <th>Comprobante</th>
                 <th>Método</th>
                 <th>Total</th>
               </tr>
             </thead>
             <tbody>
-              {historial.length === 0 ? (
+              {cargando ? (
                 <tr className="crud__fila-vacia">
-                  <td colSpan={4}>Todavía no se registró ninguna venta en este turno.</td>
+                  <td colSpan={5}>Cargando…</td>
+                </tr>
+              ) : historial.length === 0 ? (
+                <tr className="crud__fila-vacia">
+                  <td colSpan={5}>Todavía no se registró ninguna venta.</td>
                 </tr>
               ) : (
                 historial.map((venta) => (
                   <tr key={venta.codigo}>
-                    <td>{venta.codigo}</td>
-                    <td>{venta.items}</td>
+                    <td>V-{String(venta.codigo).padStart(3, '0')}</td>
+                    <td>{venta.cliente}</td>
+                    <td>{venta.comprobante}</td>
                     <td>{venta.metodoPago}</td>
                     <td>{formatearSoles(venta.total)}</td>
                   </tr>

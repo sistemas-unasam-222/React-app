@@ -1,11 +1,34 @@
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconUserCircle, IconUser, IconBriefcase } from '../../components/icons/icons.jsx';
+import { actualizarCliente, crearCliente, listarClientes } from '../../api/clientes.js';
 
-// Réplica simplificada de clientes.html (gestión interna, no confundir con
-// MiCuenta.jsx que es el panel del propio cliente). El original valida el
-// documento en dos pasos (DNI de 8 dígitos = persona natural, RUC de 11 =
-// empresa); aquí se simplifica a un solo formulario, pero se conserva esa
-// misma regla para las estadísticas.
+const VALORES_VACIOS = {
+  numeroDoc: '',
+  nombres: '',
+  apellidoPa: '',
+  apellidoMa: '',
+  correo: '',
+  celular: '',
+  direccion: '',
+};
+
+// El documento define el tipo: DNI de 8 dígitos = persona natural, RUC de
+// 11 = empresa (en ese caso "Nombres" es la razón social y no hay apellidos).
+function validarCliente(f, editando) {
+  const doc = f.numeroDoc.trim();
+  if (!editando && !/^(\d{8}|\d{11})$/.test(doc)) return 'Ingresa un DNI de 8 dígitos o un RUC de 11 dígitos.';
+  if (!f.nombres.trim()) return 'El nombre o razón social es obligatorio.';
+  if (doc.length === 8 && (!f.apellidoPa.trim() || !f.apellidoMa.trim())) {
+    return 'Los apellidos paterno y materno son obligatorios para una persona.';
+  }
+  if (!f.correo.trim()) return 'El correo es obligatorio.';
+  if (!/^\d{9}$/.test(f.celular.trim())) return 'El celular debe tener 9 dígitos.';
+  if (!f.direccion.trim()) return 'La dirección es obligatoria.';
+  return null;
+}
+
+// Gestión de clientes conectada al backend (GET/POST /api/clientes + datos
+// del tercero en /api/terceros). El backend no permite eliminar clientes.
 function Clientes() {
   return (
     <CrudPage
@@ -13,42 +36,30 @@ function Clientes() {
       colorIcono="#3b82f6"
       titulo="Gestión de Clientes"
       subtitulo="Clientes registrados en el sistema"
-      prefijoId="CLI"
+      cargar={listarClientes}
+      crear={crearCliente}
+      actualizar={actualizarCliente}
+      validar={validarCliente}
       campos={[
-        { name: 'numeroDoc', label: 'DNI / RUC', placeholder: 'Ej: 74582136', required: true },
-        { name: 'nombres', label: 'Nombres / Razón Social', placeholder: 'Ej: Juan Carlos', required: true },
-        { name: 'apellidos', label: 'Apellidos', placeholder: 'Ej: Ramírez Soto' },
-        { name: 'celular', label: 'Celular', placeholder: 'Ej: 987654321' },
-        { name: 'direccion', label: 'Dirección', placeholder: 'Ej: Jr. Huaraz 200' },
+        { name: 'numeroDoc', label: 'DNI / RUC', placeholder: 'Ej: 74582136', required: true, maxLength: 11, bloqueadoAlEditar: true },
+        { name: 'nombres', label: 'Nombres / Razón Social', placeholder: 'Ej: Juan Carlos', required: true, maxLength: 85 },
+        { name: 'apellidoPa', label: 'Apellido paterno', placeholder: 'Ej: Ramírez', maxLength: 45 },
+        { name: 'apellidoMa', label: 'Apellido materno', placeholder: 'Ej: Soto', maxLength: 45 },
+        { name: 'correo', label: 'Correo', type: 'email', placeholder: 'cliente@correo.com', required: true },
+        { name: 'celular', label: 'Celular', placeholder: 'Ej: 987654321', required: true, maxLength: 9 },
+        { name: 'direccion', label: 'Dirección', placeholder: 'Ej: Jr. Huaraz 200', required: true, maxLength: 200 },
       ]}
-      valoresVacios={{ numeroDoc: '', nombres: '', apellidos: '', celular: '', direccion: '' }}
+      valoresVacios={VALORES_VACIOS}
       columnas={[
         { key: 'numeroDoc', label: 'DNI/RUC' },
         {
           key: 'nombres',
           label: 'Cliente',
-          render: (fila) => [fila.nombres, fila.apellidos].filter(Boolean).join(' '),
+          render: (fila) => [fila.nombres, fila.apellidoPa, fila.apellidoMa].filter(Boolean).join(' '),
         },
         { key: 'celular', label: 'Celular' },
         { key: 'direccion', label: 'Dirección' },
-      ]}
-      datosIniciales={[
-        {
-          id: 'CLI-001',
-          numeroDoc: '74582136',
-          nombres: 'Juan Carlos',
-          apellidos: 'Ramírez Soto',
-          celular: '987654321',
-          direccion: 'Jr. Huaraz 200, Huaraz',
-        },
-        {
-          id: 'CLI-002',
-          numeroDoc: '20601234567',
-          nombres: 'Comercial El Progreso SAC',
-          apellidos: '',
-          celular: '999888777',
-          direccion: 'Av. Centenario 450, Huaraz',
-        },
+        { key: 'categoria', label: 'Categoría' },
       ]}
       calcularEstadisticas={(datos) => [
         { icon: IconUser, color: '#2563eb', value: datos.length, label: 'Total clientes' },

@@ -9,6 +9,7 @@ import {
   IconBox,
   IconUserCircle,
   IconBarChart,
+  IconCart,
   IconChevronDown,
   IconLogOut,
 } from '../icons/icons.jsx';
@@ -67,6 +68,9 @@ const NAV_ITEMS = [
   { label: 'Productos', to: '/dashboard/productos', icon: IconBox, color: '#eab308', roles: ['DUEÑO', 'CAJERO'] },
   { label: 'Clientes', to: '/dashboard/clientes', icon: IconUserCircle, color: '#3b82f6', roles: ['DUEÑO', 'CAJERO'] },
   { label: 'Reportes', to: '/dashboard/reportes', icon: IconBarChart, color: '#f43f5e', roles: ['DUEÑO'] },
+  // Lleva al catálogo público (la tienda en "/") para ver los productos
+  // tal como los ven los clientes.
+  { label: 'Catálogo', to: '/', icon: IconCart, color: '#5433eb', roles: ['DUEÑO', 'CAJERO'] },
 ];
 
 function Sidebar({ role = 'DUEÑO', collapsed = false, onLogout }) {
@@ -140,7 +144,7 @@ function Sidebar({ role = 'DUEÑO', collapsed = false, onLogout }) {
               <li key={label}>
                 <NavLink
                   to={to}
-                  end={to === '/dashboard'}
+                  end={to === '/dashboard' || to === '/'}
                   className={({ isActive }) => `sidebar__item ${isActive ? 'sidebar__item--active' : ''}`}
                 >
                   <span className="sidebar__item-icon" style={{ background: color }}>
