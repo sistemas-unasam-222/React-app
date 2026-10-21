@@ -445,7 +445,6 @@
 .crud__formulario {
   background: #f8fafc;
   border-left: 3px solid var(--crud-azul);
-  scroll-margin-top: 16px;
 }
 .crud__botones--formulario {
   margin-top: 16px;

@@ -136,11 +136,27 @@ function CrudPage({
     setFormulario((actual) => ({ ...actual, [nombre]: valor }));
   }
 
+  // Desplaza lo justo para ver el formulario: si ya se ve completo no se
+  // mueve; si no, deja el buscador justo debajo de la barra superior fija y
+  // el formulario a continuación (sin que la barra tape el título).
+  function llevarFormularioALaVista() {
+    const form = formRef.current;
+    if (!form) return;
+    const altoBarra = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0;
+    const margen = altoBarra + 12;
+    const caja = form.getBoundingClientRect();
+    if (caja.top >= margen && caja.bottom <= window.innerHeight) return;
+
+    const tarjeta = form.closest('.crud__main') ?? form;
+    const destino = window.scrollY + tarjeta.getBoundingClientRect().top - margen;
+    window.scrollTo({ top: Math.max(0, destino), behavior: 'smooth' });
+  }
+
   // Abre el formulario y lo lleva a la vista, con el foco en el primer campo
   function abrirFormulario() {
     setFormAbierto(true);
     setTimeout(() => {
-      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      llevarFormularioALaVista();
       formRef.current
         ?.querySelector('input:not(:disabled), select:not(:disabled), textarea')
         ?.focus({ preventScroll: true });
