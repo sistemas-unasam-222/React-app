@@ -16,8 +16,9 @@ export const RUTAS = {
   compras: '/dashboard/compras/registro',
   proveedores: '/dashboard/compras/proveedores',
 
+  productos: '/dashboard/productos',
+
   // Inventario
-  productos: '/dashboard/inventario/productos',
   categorias: '/dashboard/inventario/categorias',
   estados: '/dashboard/inventario/estados',
   calidades: '/dashboard/inventario/calidades',
@@ -45,7 +46,7 @@ export const RUTAS_ANTERIORES = {
   '/dashboard/clientes': RUTAS.clientes,
   '/dashboard/detalle-producto/compras': RUTAS.compras,
   '/dashboard/contactos/proveedores': RUTAS.proveedores,
-  '/dashboard/productos': RUTAS.productos,
+  '/dashboard/inventario/productos': RUTAS.productos,
   '/dashboard/detalle-producto/categorias': RUTAS.categorias,
   '/dashboard/detalle-producto/estado': RUTAS.estados,
   '/dashboard/detalle-producto/calidad': RUTAS.calidades,

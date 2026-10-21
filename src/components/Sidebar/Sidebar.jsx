@@ -5,6 +5,7 @@ import {
   IconTag,
   IconUserGroup,
   IconBox,
+  IconLayers,
   IconBarChart,
   IconCart,
   IconCash,
@@ -53,13 +54,13 @@ const NAV_ITEMS = [
       { label: 'Proveedores', to: RUTAS.proveedores },
     ],
   },
+  { label: 'Productos', to: RUTAS.productos, icon: IconBox, color: '#f97316', roles: SOLO_DUENO },
   {
     label: 'Inventario',
-    icon: IconBox,
+    icon: IconLayers,
     color: '#eab308',
     roles: SOLO_DUENO,
     children: [
-      { label: 'Productos', to: RUTAS.productos },
       { label: 'Categorías', to: RUTAS.categorias },
       { label: 'Estado', to: RUTAS.estados },
       { label: 'Calidad', to: RUTAS.calidades },
