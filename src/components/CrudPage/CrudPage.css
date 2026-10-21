@@ -440,3 +440,17 @@
 .crud__reintentar:hover {
   background: #f1f5f9;
 }
+
+/* Formulario plegable (Nuevo / Editar), entre el buscador y la tabla */
+.crud__formulario {
+  background: #f8fafc;
+  border-left: 3px solid var(--crud-azul);
+  scroll-margin-top: 16px;
+}
+.crud__botones--formulario {
+  margin-top: 16px;
+}
+/* Fila que se está editando */
+.crud__fila--editando td {
+  background: #eff6ff;
+}

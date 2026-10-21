@@ -27,6 +27,7 @@ import { mensajeDeError } from '../../api/errores.js';
 import { RUTAS } from '../../rutas.js';
 import { CAJA, tieneRol } from '../../auth/permisos.js';
 import { obtenerSesion } from '../../auth/sesion.js';
+import { coincideBusqueda } from '../../utils/busqueda.js';
 import './Ventas.css';
 
 // Punto de venta (POS) conectado al backend (POST /api/ventas).
@@ -83,7 +84,8 @@ function BuscadorProductos({ productos, cantidadEnCanasta, onAgregar, inputRef }
     if (!termino) return [];
     return productos
       .filter((p) => p.estado !== 'Deshabilitado')
-      .filter((p) => normalizar(p.nombre).includes(termino) || normalizar(p.idproducto).includes(termino))
+      // Sin tildes, por palabras en cualquier orden y aceptando plurales
+      .filter((p) => coincideBusqueda(`${p.nombre} ${p.idproducto}`, texto))
       .slice(0, MAX_RESULTADOS);
   }, [productos, texto]);
 

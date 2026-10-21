@@ -13,6 +13,7 @@ import {
 import ShopRail from '../../components/ShopRail/ShopRail.jsx';
 import { agregarAlCarrito } from '../../utils/carrito.js';
 import { obtenerProductos } from '../../api/productos.js';
+import { coincideBusqueda } from '../../utils/busqueda.js';
 import './Tienda.css';
 
 // Tienda pública (catálogo estilo "Shop" de Shopify, adaptado a artefactos
@@ -189,7 +190,8 @@ function Tienda() {
     const termino = normalizar(busqueda);
     return productos.filter((producto) => {
       if (categoriaActiva && producto.categoria !== categoriaActiva) return false;
-      if (termino && !normalizar(producto.nombre).includes(termino)) return false;
+      // Sin tildes, por palabras en cualquier orden y aceptando plurales
+      if (termino && !coincideBusqueda(producto.nombre, busqueda)) return false;
       return true;
     });
   }, [productos, busqueda, categoriaActiva]);

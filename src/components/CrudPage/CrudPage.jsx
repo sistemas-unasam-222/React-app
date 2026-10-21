@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconSearch } from '../icons/icons.jsx';
 import { mensajeDeError as mensajeError } from '../../api/errores.js';
+import { coincideBusqueda } from '../../utils/busqueda.js';
 import { useTituloPagina } from '../../layouts/TituloPagina.jsx';
 import './CrudPage.css';
 
@@ -53,7 +54,8 @@ export function StatCard({ icon: Icon, color = '#2563eb', bg, value, label }) {
 }
 
 // Página de gestión genérica: ícono + título, tarjetas de estadísticas,
-// formulario "DATOS DEL REGISTRO", buscador y tabla. Reproduce el patrón
+// buscador y tabla siempre a la vista; el formulario se abre solo al pulsar
+// "Nuevo" o "Editar" (y se cierra al guardar o cancelar). Reproduce el patrón
 // que comparten Estado de Producto, Categorías, Calidad, Cargos,
 // Proveedores, Clientes, Colaboradores, Productos y Movimientos de Caja en
 // la versión Thymeleaf (todas usan la misma hoja de estilos, calidad.css).
@@ -97,6 +99,7 @@ function CrudPage({
   const puedeEliminar = !conBackend || typeof eliminar === 'function';
   // Sin crear ni actualizar (API de solo lectura) no tiene sentido mostrar el formulario
   const soloLectura = conBackend && typeof crear !== 'function' && typeof actualizar !== 'function';
+  const puedeCrear = !conBackend || typeof crear === 'function';
   const [datos, setDatos] = useState(conBackend ? [] : datosIniciales);
   const [cargando, setCargando] = useState(conBackend);
   const [errorCarga, setErrorCarga] = useState('');
@@ -105,6 +108,9 @@ function CrudPage({
   const [editandoId, setEditandoId] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   const [errorFormulario, setErrorFormulario] = useState('');
+  // El formulario solo se muestra al crear o editar; la lista queda arriba
+  const [formAbierto, setFormAbierto] = useState(false);
+  const formRef = useRef(null);
 
   async function recargar() {
     if (!conBackend) return;
@@ -130,16 +136,29 @@ function CrudPage({
     setFormulario((actual) => ({ ...actual, [nombre]: valor }));
   }
 
+  // Abre el formulario y lo lleva a la vista, con el foco en el primer campo
+  function abrirFormulario() {
+    setFormAbierto(true);
+    setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      formRef.current
+        ?.querySelector('input:not(:disabled), select:not(:disabled), textarea')
+        ?.focus({ preventScroll: true });
+    }, 0);
+  }
+
   function manejarNuevo() {
     setFormulario(valoresVacios);
     setEditandoId(null);
     setErrorFormulario('');
+    abrirFormulario();
   }
 
   function manejarCancelar() {
     setFormulario(valoresVacios);
     setEditandoId(null);
     setErrorFormulario('');
+    setFormAbierto(false);
   }
 
   async function manejarGuardar(evento) {
@@ -160,6 +179,7 @@ function CrudPage({
         else await crear(formulario);
         setFormulario(valoresVacios);
         setEditandoId(null);
+        setFormAbierto(false);
         await recargar();
       } catch (error) {
         setErrorFormulario(mensajeError(error));
@@ -179,12 +199,15 @@ function CrudPage({
     }
     setFormulario(valoresVacios);
     setEditandoId(null);
+    setFormAbierto(false);
   }
 
   function manejarEditar(fila) {
     const { id, ...resto } = fila;
     setFormulario({ ...valoresVacios, ...resto });
     setEditandoId(id);
+    setErrorFormulario('');
+    abrirFormulario();
   }
 
   async function manejarEliminar(id) {
@@ -203,8 +226,8 @@ function CrudPage({
     if (editandoId === id) manejarCancelar();
   }
 
-  const filaCoincide = (fila) =>
-    Object.values(fila).join(' ').toLowerCase().includes(busqueda.toLowerCase());
+  // Búsqueda tolerante: sin tildes, por palabras y aceptando plurales
+  const filaCoincide = (fila) => coincideBusqueda(Object.values(fila).join(' '), busqueda);
   const datosFiltrados = busqueda ? datos.filter(filaCoincide) : datos;
 
   return (
@@ -220,75 +243,6 @@ function CrudPage({
       )}
 
       <div className="crud__main">
-        {!soloLectura && (
-        <>
-        <form className="crud__seccion" onSubmit={manejarGuardar}>
-          <h2 className="crud__titulo-form">Datos del registro</h2>
-          <div className="crud__campos">
-            {campos.map((campo) => (
-              <label className="crud__campo" key={campo.name}>
-                {campo.label}
-                {campo.type === 'select' ? (
-                  <select
-                    value={formulario[campo.name] ?? ''}
-                    onChange={(e) => manejarCambio(campo.name, e.target.value)}
-                    required={campo.required}
-                    disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
-                  >
-                    <option value="" disabled>
-                      Seleccione…
-                    </option>
-                    {opcionesNormalizadas(campo.options).map((opcion) => (
-                      <option key={opcion.value} value={opcion.value}>
-                        {opcion.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : campo.type === 'textarea' ? (
-                  <textarea
-                    value={formulario[campo.name] ?? ''}
-                    onChange={(e) => manejarCambio(campo.name, e.target.value)}
-                    placeholder={campo.placeholder}
-                    required={campo.required}
-                  />
-                ) : (
-                  <input
-                    type={campo.type || 'text'}
-                    value={formulario[campo.name] ?? ''}
-                    onChange={(e) => manejarCambio(campo.name, e.target.value)}
-                    placeholder={campo.placeholder}
-                    required={campo.required}
-                    step={campo.type === 'number' ? campo.step || '0.01' : undefined}
-                    min={campo.min}
-                    maxLength={campo.maxLength}
-                    disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
-                  />
-                )}
-              </label>
-            ))}
-          </div>
-          {errorFormulario && <p className="crud__error">{errorFormulario}</p>}
-        </form>
-
-        <div className="crud__seccion crud__botones">
-          <button type="button" className="crud__btn crud__btn--nuevo" onClick={manejarNuevo}>
-            Nuevo
-          </button>
-          <button
-            type="submit"
-            className="crud__btn crud__btn--guardar"
-            onClick={manejarGuardar}
-            disabled={guardando}
-          >
-            {guardando ? 'Guardando…' : editandoId != null ? 'Actualizar' : 'Guardar'}
-          </button>
-          <button type="button" className="crud__btn crud__btn--cancelar" onClick={manejarCancelar}>
-            Cancelar
-          </button>
-        </div>
-        </>
-        )}
-
         <div className="crud__seccion crud__busqueda">
           <div className="crud__busqueda-wrap">
             <IconSearch size={16} />
@@ -300,7 +254,70 @@ function CrudPage({
             />
           </div>
           <span className="crud__contador">{datosFiltrados.length} registro(s)</span>
+          {puedeCrear && !soloLectura && (
+            <button type="button" className="crud__btn crud__btn--nuevo" onClick={manejarNuevo}>
+              Nuevo
+            </button>
+          )}
         </div>
+
+        {formAbierto && !soloLectura && (
+          <form className="crud__seccion crud__formulario" onSubmit={manejarGuardar} ref={formRef}>
+            <h2 className="crud__titulo-form">{editandoId != null ? 'Editar registro' : 'Nuevo registro'}</h2>
+            <div className="crud__campos">
+              {campos.map((campo) => (
+                <label className="crud__campo" key={campo.name}>
+                  {campo.label}
+                  {campo.type === 'select' ? (
+                    <select
+                      value={formulario[campo.name] ?? ''}
+                      onChange={(e) => manejarCambio(campo.name, e.target.value)}
+                      required={campo.required}
+                      disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
+                    >
+                      <option value="" disabled>
+                        Seleccione…
+                      </option>
+                      {opcionesNormalizadas(campo.options).map((opcion) => (
+                        <option key={opcion.value} value={opcion.value}>
+                          {opcion.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : campo.type === 'textarea' ? (
+                    <textarea
+                      value={formulario[campo.name] ?? ''}
+                      onChange={(e) => manejarCambio(campo.name, e.target.value)}
+                      placeholder={campo.placeholder}
+                      required={campo.required}
+                    />
+                  ) : (
+                    <input
+                      type={campo.type || 'text'}
+                      value={formulario[campo.name] ?? ''}
+                      onChange={(e) => manejarCambio(campo.name, e.target.value)}
+                      placeholder={campo.placeholder}
+                      required={campo.required}
+                      step={campo.type === 'number' ? campo.step || '0.01' : undefined}
+                      min={campo.min}
+                      maxLength={campo.maxLength}
+                      disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
+                    />
+                  )}
+                </label>
+              ))}
+            </div>
+            {errorFormulario && <p className="crud__error">{errorFormulario}</p>}
+            <div className="crud__botones crud__botones--formulario">
+              <button type="submit" className="crud__btn crud__btn--guardar" disabled={guardando}>
+                {guardando ? 'Guardando…' : editandoId != null ? 'Actualizar' : 'Guardar'}
+              </button>
+              <button type="button" className="crud__btn crud__btn--cancelar" onClick={manejarCancelar}>
+                Cancelar
+              </button>
+            </div>
+          </form>
+        )}
 
         <div className="crud__tabla-wrap">
           <table>
@@ -328,11 +345,13 @@ function CrudPage({
                 </tr>
               ) : datosFiltrados.length === 0 ? (
                 <tr className="crud__fila-vacia">
-                  <td colSpan={columnas.length + 1}>Sin registros que mostrar.</td>
+                  <td colSpan={columnas.length + 1}>
+                    {busqueda ? `No hay resultados para "${busqueda}".` : 'Sin registros que mostrar.'}
+                  </td>
                 </tr>
               ) : (
                 datosFiltrados.map((fila) => (
-                  <tr key={fila.id}>
+                  <tr key={fila.id} className={formAbierto && editandoId === fila.id ? 'crud__fila--editando' : undefined}>
                     {columnas.map((col) => (
                       <td key={col.key}>{col.render ? col.render(fila) : fila[col.key]}</td>
                     ))}
