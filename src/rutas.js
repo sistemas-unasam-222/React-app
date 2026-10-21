@@ -21,6 +21,7 @@ export const RUTAS = {
   categorias: '/dashboard/inventario/categorias',
   estados: '/dashboard/inventario/estados',
   calidades: '/dashboard/inventario/calidades',
+  kardex: '/dashboard/inventario/kardex',
 
   // Personal
   colaboradores: '/dashboard/personal/colaboradores',

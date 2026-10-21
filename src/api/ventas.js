@@ -28,6 +28,10 @@ export function adaptarVenta(dto, nombresClientes = new Map()) {
     metodoPago: pago.metodoPago,
     items: (dto.detalles ?? []).length,
     total: Number(pago.total ?? 0),
+    // EMITIDA o ANULADA (las ventas no se borran, se anulan)
+    estado: dto.estado ?? 'EMITIDA',
+    anulada: dto.estado === 'ANULADA',
+    anulacion: dto.anulacion ?? null,
     detalles: (dto.detalles ?? []).map((d) => ({
       idProducto: d.idProducto ?? d.idproducto,
       cantidad: Number(d.cantidad ?? 0),
@@ -73,4 +77,11 @@ export async function registrarVenta({ idSerie, numero, idTurnoCaja, idCliente, 
     total: Number(pago.total ?? 0),
     comprobante: data.comprobante?.comprobanteFormateado ?? '',
   };
+}
+
+// Anula la venta: el backend devuelve el stock, la saca del arqueo y la
+// deja en el kardex. Cajero (con el turno abierto) o dueño; motivo obligatorio.
+export async function anularVenta(idVenta, motivo) {
+  const { data } = await api.post(`/ventas/${idVenta}/anular`, { motivo: motivo.trim() });
+  return adaptarVenta(data);
 }

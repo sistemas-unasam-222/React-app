@@ -12,7 +12,7 @@ import {
   IconTrash,
   IconUserCircle,
 } from '../../components/icons/icons.jsx';
-import { listarVentas, obtenerTurnoAbierto, registrarVenta } from '../../api/ventas.js';
+import { anularVenta, listarVentas, obtenerTurnoAbierto, registrarVenta } from '../../api/ventas.js';
 import { listarProductosAdmin } from '../../api/productos.js';
 import {
   buscarClientePorDocumento,
@@ -25,6 +25,8 @@ import { DIRECCION_PREDETERMINADA } from '../../utils/clienteRapido.js';
 import { listarMetodosPago, listarSeries, listarTiposComprobante } from '../../api/catalogos.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { RUTAS } from '../../rutas.js';
+import { CAJA, tieneRol } from '../../auth/permisos.js';
+import { obtenerSesion } from '../../auth/sesion.js';
 import './Ventas.css';
 
 // Punto de venta (POS) conectado al backend (POST /api/ventas).
@@ -587,6 +589,9 @@ function Ventas() {
   const [turnoCargado, setTurnoCargado] = useState(false);
   const [historial, setHistorial] = useState([]);
   const [cargandoHistorial, setCargandoHistorial] = useState(true);
+  const [anulando, setAnulando] = useState(null);
+  // Anular: cajero (turno abierto) o dueño; el backend valida lo mismo
+  const puedeAnular = tieneRol(obtenerSesion(), CAJA);
 
   const [canasta, setCanasta] = useState([]);
   const [cliente, setCliente] = useState(null);
@@ -615,6 +620,29 @@ function Ventas() {
     } catch {
       setClientes([]);
       return [];
+    }
+  }
+
+  async function manejarAnular(venta) {
+    const motivo = window.prompt(
+      `Anular la venta ${venta.comprobante} por ${formatearSoles(venta.total)}.
+
+El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
+    );
+    if (motivo === null) return;
+    if (!motivo.trim()) {
+      window.alert('El motivo de la anulación es obligatorio.');
+      return;
+    }
+    setAnulando(venta.codigo);
+    try {
+      await anularVenta(venta.codigo, motivo);
+      cargarHistorial();
+      cargarProductos(); // el stock volvió
+    } catch (e) {
+      window.alert(mensajeDeError(e, 'No se pudo anular la venta.'));
+    } finally {
+      setAnulando(null);
     }
   }
 
@@ -1038,24 +1066,25 @@ function Ventas() {
                 <th>Comprobante</th>
                 <th>Método</th>
                 <th>Total</th>
+                <th>Estado</th>
               </tr>
             </thead>
             <tbody>
               {cargandoHistorial ? (
                 <tr>
-                  <td colSpan={6} className="pos-tabla__vacio">
+                  <td colSpan={7} className="pos-tabla__vacio">
                     Cargando…
                   </td>
                 </tr>
               ) : historial.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="pos-tabla__vacio">
+                  <td colSpan={7} className="pos-tabla__vacio">
                     Todavía no se registró ninguna venta.
                   </td>
                 </tr>
               ) : (
                 historial.slice(0, 10).map((venta) => (
-                  <tr key={venta.codigo}>
+                  <tr key={venta.codigo} className={venta.anulada ? 'pos-tabla__fila--anulada' : undefined}>
                     <td>V-{String(venta.codigo).padStart(4, '0')}</td>
                     <td>
                       {venta.fecha
@@ -1066,6 +1095,27 @@ function Ventas() {
                     <td>{venta.comprobante}</td>
                     <td>{venta.metodoPago}</td>
                     <td className="pos-tabla__total">{formatearSoles(venta.total)}</td>
+                    <td>
+                      {venta.anulada ? (
+                        <span
+                          className="pos-estado pos-estado--anulada"
+                          title={venta.anulacion ? `${venta.anulacion.motivo} (${venta.anulacion.usuario ?? ''})` : ''}
+                        >
+                          Anulada
+                        </span>
+                      ) : puedeAnular ? (
+                        <button
+                          type="button"
+                          className="pos-enlace pos-enlace--peligro"
+                          onClick={() => manejarAnular(venta)}
+                          disabled={anulando === venta.codigo}
+                        >
+                          {anulando === venta.codigo ? 'Anulando…' : 'Anular'}
+                        </button>
+                      ) : (
+                        <span className="pos-estado">Emitida</span>
+                      )}
+                    </td>
                   </tr>
                 ))
               )}

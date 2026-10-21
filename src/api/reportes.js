@@ -8,9 +8,10 @@ export async function obtenerDatosReporte() {
   const [{ data: ventas }, productos] = await Promise.all([api.get('/ventas'), listarProductosAdmin()]);
   return {
     productos,
-    ventas: ventas.map((v) => {
-      const venta = adaptarVenta(v);
-      return { fecha: new Date(venta.fecha), total: venta.total, detalles: venta.detalles };
-    }),
+    // Las ventas anuladas no cuentan en los reportes
+    ventas: ventas
+      .map((v) => adaptarVenta(v))
+      .filter((venta) => !venta.anulada)
+      .map((venta) => ({ fecha: new Date(venta.fecha), total: venta.total, detalles: venta.detalles })),
   };
 }

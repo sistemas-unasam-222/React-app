@@ -17,6 +17,7 @@ import Cargos from './pages/Cargos/Cargos.jsx';
 import Usuarios from './pages/Usuarios/Usuarios.jsx';
 import Productos from './pages/Productos/Productos.jsx';
 import Reportes from './pages/Reportes/Reportes.jsx';
+import Kardex from './pages/Kardex/Kardex.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import RutaProtegida from './auth/RutaProtegida.jsx';
 import { CAJA, SOLO_DUENO } from './auth/permisos.js';
@@ -64,6 +65,7 @@ function App() {
         <Route path={RUTAS.categorias} element={<RutaProtegida roles={SOLO_DUENO}><Categorias /></RutaProtegida>} />
         <Route path={RUTAS.estados} element={<RutaProtegida roles={SOLO_DUENO}><Estado /></RutaProtegida>} />
         <Route path={RUTAS.calidades} element={<RutaProtegida roles={SOLO_DUENO}><Calidad /></RutaProtegida>} />
+        <Route path={RUTAS.kardex} element={<RutaProtegida roles={SOLO_DUENO}><Kardex /></RutaProtegida>} />
 
         {/* Personal */}
         <Route path={RUTAS.colaboradores} element={<RutaProtegida roles={SOLO_DUENO}><Colaboradores /></RutaProtegida>} />

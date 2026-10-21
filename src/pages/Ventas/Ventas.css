@@ -835,3 +835,24 @@
   background: rgba(52, 211, 153, 0.15);
   color: #6ee7b7;
 }
+
+/* Ventas anuladas en el historial */
+.pos-tabla__fila--anulada td {
+  color: #94a3b8;
+}
+.pos-tabla__fila--anulada .pos-tabla__total {
+  text-decoration: line-through;
+}
+.pos-estado {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #15803d;
+}
+.pos-estado--anulada {
+  color: #b91c1c;
+  cursor: help;
+}
+.pos-enlace--peligro {
+  margin-top: 0;
+  color: #b91c1c;
+}

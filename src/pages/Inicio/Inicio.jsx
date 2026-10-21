@@ -103,7 +103,8 @@ function Inicio() {
     cargar();
   }, []);
 
-  const totalTurno = ventasTurno.reduce((s, v) => s + v.total, 0);
+  // Las ventas anuladas no suman al total del turno
+  const totalTurno = ventasTurno.filter((v) => !v.anulada).reduce((s, v) => s + v.total, 0);
   const fecha = new Date().toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
   const hoy = fecha.charAt(0).toUpperCase() + fecha.slice(1);
 

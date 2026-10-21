@@ -63,6 +63,7 @@ const NAV_ITEMS = [
       { label: 'Categorías', to: RUTAS.categorias },
       { label: 'Estado', to: RUTAS.estados },
       { label: 'Calidad', to: RUTAS.calidades },
+      { label: 'Kardex', to: RUTAS.kardex },
     ],
   },
   {
