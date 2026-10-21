@@ -7,9 +7,8 @@ import {
   cerrarTurno,
   listarCajasOpciones,
   listarColaboradoresOpciones,
-  listarMovimientosDeTurno,
+  obtenerResumenTurno,
   obtenerTurnoAbierto,
-  totalVentasDesde,
 } from '../../api/caja.js';
 import { mensajeDeError } from '../../api/errores.js';
 import './ControlCaja.css';
@@ -23,10 +22,10 @@ function formatearHora(fechaIso) {
 }
 
 // Apertura y cierre de turno de caja (arqueo), conectado al backend
-// (/api/turnos-caja). Lo esperado en caja es: monto inicial + ventas desde la
-// apertura + movimientos manuales (ingresos suman, egresos restan). La
-// diferencia de arqueo es lo encontrado físicamente menos lo esperado. El
-// backend no guarda la justificación: solo se exige en pantalla.
+// (/api/turnos-caja). El backend calcula lo esperado en caja: monto inicial +
+// ventas en EFECTIVO + movimientos manuales (ingresos suman, egresos restan).
+// Las ventas con Yape/Plin/transferencia se muestran aparte: no están en el
+// cajón. Si lo contado no cuadra, la justificación es obligatoria y se guarda.
 // Acceso directo al punto de venta: solo se habilita con un turno abierto,
 // porque sin turno no se pueden registrar ventas.
 function BotonIrAVentas({ habilitado }) {
@@ -48,8 +47,7 @@ function BotonIrAVentas({ habilitado }) {
 function ControlCaja() {
   const [cargando, setCargando] = useState(true);
   const [turno, setTurno] = useState(null);
-  const [ventasAcumuladas, setVentasAcumuladas] = useState(0);
-  const [movimientosNeto, setMovimientosNeto] = useState(0);
+  const [resumen, setResumen] = useState(null);
   const [cajas, setCajas] = useState([]);
   const [colaboradores, setColaboradores] = useState([]);
   const [error, setError] = useState('');
@@ -62,22 +60,13 @@ function ControlCaja() {
   const [montoFisicoReal, setMontoFisicoReal] = useState('');
   const [justificacion, setJustificacion] = useState('');
 
-  async function cargarTotalesDelTurno(t) {
-    const [ventas, movimientos] = await Promise.all([
-      totalVentasDesde(t.apertura),
-      listarMovimientosDeTurno(t.idTurnoCaja),
-    ]);
-    setVentasAcumuladas(ventas);
-    setMovimientosNeto(movimientos.reduce((s, m) => s + Number(m.monto ?? 0), 0));
-  }
-
   useEffect(() => {
     listarCajasOpciones().then(setCajas).catch(() => setCajas([]));
     listarColaboradoresOpciones().then(setColaboradores).catch(() => setColaboradores([]));
     obtenerTurnoAbierto()
       .then(async (t) => {
         setTurno(t);
-        if (t) await cargarTotalesDelTurno(t);
+        if (t) setResumen(await obtenerResumenTurno(t.idTurnoCaja));
       })
       .catch((e) => setError(mensajeDeError(e)))
       .finally(() => setCargando(false));
@@ -94,8 +83,7 @@ function ControlCaja() {
     try {
       const nuevo = await abrirTurno({ idCaja, idColaborador, montoInicial });
       setTurno(nuevo);
-      setVentasAcumuladas(0);
-      setMovimientosNeto(0);
+      setResumen(await obtenerResumenTurno(nuevo.idTurnoCaja));
     } catch (e) {
       setError(mensajeDeError(e, 'No se pudo abrir el turno (puede que esa caja ya tenga un turno abierto).'));
     } finally {
@@ -103,7 +91,7 @@ function ControlCaja() {
     }
   }
 
-  const esperado = Number(turno?.montoInicial ?? 0) + ventasAcumuladas + movimientosNeto;
+  const esperado = resumen?.esperadoEnCaja ?? Number(turno?.montoInicial ?? 0);
   const diferencia = montoFisicoReal === '' ? 0 : Number(montoFisicoReal) - esperado;
   const hayDiferencia = montoFisicoReal !== '' && Math.abs(diferencia) >= 0.005;
 
@@ -116,8 +104,9 @@ function ControlCaja() {
     setError('');
     setGuardando(true);
     try {
-      await cerrarTurno(turno.idTurnoCaja, { montoFinal: montoFisicoReal, montoFinalSistema: esperado });
+      await cerrarTurno(turno.idTurnoCaja, { montoFinal: montoFisicoReal, justificacion });
       setTurno(null);
+      setResumen(null);
       setMontoFisicoReal('');
       setJustificacion('');
     } catch (e) {
@@ -200,10 +189,13 @@ function ControlCaja() {
                 <strong>Monto inicial:</strong> {formatearSoles(turno.montoInicial)}
               </span>
               <span>
-                <strong>Ventas acumuladas:</strong> {formatearSoles(ventasAcumuladas)}
+                <strong>Ventas en efectivo:</strong> {formatearSoles(resumen?.ventasEfectivo)}
               </span>
               <span>
-                <strong>Movimientos (neto):</strong> {formatearSoles(movimientosNeto)}
+                <strong>Movimientos (neto):</strong> {formatearSoles(resumen?.movimientosNeto)}
+              </span>
+              <span title="Yape, Plin, transferencia: no entran al cajón">
+                <strong>Otros medios (no en caja):</strong> {formatearSoles(resumen?.ventasOtrosMedios)}
               </span>
               <span>
                 <strong>Esperado en caja:</strong> {formatearSoles(esperado)}

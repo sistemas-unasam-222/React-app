@@ -22,9 +22,9 @@ function validarCliente(f, editando) {
   if (doc.length === 8 && (!f.apellidoPa.trim() || !f.apellidoMa.trim())) {
     return 'Los apellidos paterno y materno son obligatorios para una persona.';
   }
-  // Correo y dirección son opcionales (el backend los guarda como null si van vacíos)
+  // Celular, correo y dirección son opcionales (el backend los guarda como null si van vacíos)
   if (f.correo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo.trim())) return 'El correo no es válido.';
-  if (!/^\d{9}$/.test(f.celular.trim())) return 'El celular debe tener 9 dígitos.';
+  if (f.celular.trim() && !/^\d{9}$/.test(f.celular.trim())) return 'El celular debe tener 9 dígitos.';
   return null;
 }
 
@@ -47,7 +47,7 @@ function Clientes() {
         { name: 'apellidoPa', label: 'Apellido paterno', placeholder: 'Ej: Ramírez', maxLength: 45 },
         { name: 'apellidoMa', label: 'Apellido materno', placeholder: 'Ej: Soto', maxLength: 45 },
         { name: 'correo', label: 'Correo (opcional)', type: 'email', placeholder: 'cliente@correo.com' },
-        { name: 'celular', label: 'Celular', placeholder: 'Ej: 987654321', required: true, maxLength: 9 },
+        { name: 'celular', label: 'Celular (opcional)', placeholder: 'Ej: 987654321', maxLength: 9 },
         { name: 'direccion', label: 'Dirección (opcional)', placeholder: 'Ej: Jr. Huaraz 200', maxLength: 200 },
       ]}
       valoresVacios={VALORES_VACIOS}
@@ -61,10 +61,10 @@ function Clientes() {
         {
           key: 'celular',
           label: 'Celular',
-          // 999999999 = celular genérico de un registro rápido desde Ventas
+          // Sin celular: vacío, o el genérico 999999999 de registros antiguos
           render: (fila) =>
             esCelularGenerico(fila.celular) ? (
-              <span style={{ color: '#94a3b8', fontStyle: 'italic' }} title="Registrado desde Ventas sin celular real">
+              <span style={{ color: '#94a3b8', fontStyle: 'italic' }} title="Cliente registrado sin celular">
                 Sin celular
               </span>
             ) : (

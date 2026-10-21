@@ -31,22 +31,26 @@ export async function listarMovimientosDeTurno(idTurnoCaja) {
   return data;
 }
 
-// Ventas registradas desde que se abrió el turno. El backend no devuelve el
-// turno en cada venta, así que se filtra por fecha (sirve con un turno
-// abierto a la vez).
-export async function totalVentasDesde(apertura) {
-  const { data } = await api.get('/ventas');
-  const desde = new Date(apertura).getTime();
-  return data
-    .filter((v) => new Date(v.fecha).getTime() >= desde)
-    .reduce((suma, v) => suma + Number(v.total ?? 0), 0);
+// Resumen para el arqueo, calculado por el backend: monto inicial + ventas
+// en EFECTIVO + movimientos = esperado en caja. Las ventas con Yape, Plin o
+// transferencia vienen aparte porque no entran al cajón.
+export async function obtenerResumenTurno(idTurnoCaja) {
+  const { data } = await api.get(`/turnos-caja/${idTurnoCaja}/resumen`);
+  return {
+    montoInicial: Number(data.montoInicial ?? 0),
+    ventasEfectivo: Number(data.ventasEfectivo ?? 0),
+    ventasOtrosMedios: Number(data.ventasOtrosMedios ?? 0),
+    movimientosNeto: Number(data.movimientosNeto ?? 0),
+    esperadoEnCaja: Number(data.esperadoEnCaja ?? 0),
+  };
 }
 
-export async function cerrarTurno(idTurnoCaja, { montoFinal, montoFinalSistema }) {
+// Cierra el turno. El backend calcula lo esperado y la diferencia; si no
+// cuadra, exige la justificación.
+export async function cerrarTurno(idTurnoCaja, { montoFinal, justificacion }) {
   await api.put(`/turnos-caja/${idTurnoCaja}`, {
     montoFinal: Number(montoFinal),
-    montoFinalSistema: Number(montoFinalSistema),
-    diferenciaArqueo: Number((Number(montoFinal) - Number(montoFinalSistema)).toFixed(2)),
+    justificacion: justificacion?.trim() || null,
   });
 }
 

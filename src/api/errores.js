@@ -8,6 +8,9 @@ export function mensajeDeError(error, porDefecto = 'Ocurrió un error inesperado
     return 'No se pudo conectar con el servidor. Revisa que el backend esté encendido.';
   }
   const datos = error.response.data;
+  // Spring Security responde 401/403 sin cuerpo
+  if (error.response.status === 403) return 'No tienes permiso para realizar esta acción.';
+  if (error.response.status === 401 && !datos?.message) return 'Tu sesión expiró. Vuelve a iniciar sesión.';
   if (datos?.validaciones) {
     return Object.values(datos.validaciones).join(' · ');
   }

@@ -38,6 +38,17 @@ export async function listarTiposComprobante() {
   return data.map((t) => ({ value: String(t.idTipoComprobante), label: t.tipoComprobante }));
 }
 
+// Series de comprobante (B001, F001, ...). Cada una pertenece a un tipo de
+// comprobante; la venta se registra con la serie y el backend genera el número.
+export async function listarSeries() {
+  const { data } = await api.get('/series');
+  return data.map((s) => ({
+    value: String(s.idSerie),
+    label: s.serie,
+    idTipoComprobante: String(s.idTipoComprobante),
+  }));
+}
+
 export async function listarCalidadesProducto() {
   const { data } = await api.get('/calidad-producto');
   return data.map((c) => ({ value: String(c.idCalidadProducto), label: c.calidadProducto ?? c.CalidadProducto }));

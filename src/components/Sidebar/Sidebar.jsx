@@ -13,19 +13,21 @@ import {
   IconChevronDown,
   IconLogOut,
 } from '../icons/icons.jsx';
+import { CAJA, NOMBRE_ROL, SOLO_DUENO, TODOS } from '../../auth/permisos.js';
 import './Sidebar.css';
 
 // Base del menú lateral, calcada de la estructura real de
 // plantillaDueno.html (sales-app): los ítems con `children` son los que
 // ahí tienen submenú (has-submenu / submenu-toggle); los que solo tienen
-// `to` van directo a su página.
+// `to` van directo a su página. `roles` indica quién ve cada ítem (también
+// en los submenús); debe coincidir con las rutas de App.jsx y el backend.
 const NAV_ITEMS = [
-  { label: 'Inicio', to: '/dashboard', icon: IconHome, color: '#8b5cf6', roles: ['DUEÑO', 'CAJERO'] },
+  { label: 'Inicio', to: '/dashboard', icon: IconHome, color: '#8b5cf6', roles: TODOS },
   {
     label: 'Detalle producto',
     icon: IconTag,
     color: '#f59e0b',
-    roles: ['DUEÑO', 'CAJERO'],
+    roles: SOLO_DUENO,
     children: [
       { label: 'Estado', to: '/dashboard/detalle-producto/estado' },
       { label: 'Categorías', to: '/dashboard/detalle-producto/categorias' },
@@ -37,7 +39,7 @@ const NAV_ITEMS = [
     label: 'Contactos',
     icon: IconUsers,
     color: '#22c55e',
-    roles: ['DUEÑO'],
+    roles: SOLO_DUENO,
     children: [
       { label: 'Clientes', to: '/dashboard/contactos/clientes' },
       { label: 'Proveedores', to: '/dashboard/contactos/proveedores' },
@@ -47,34 +49,38 @@ const NAV_ITEMS = [
     label: 'Transacciones',
     icon: IconRepeat,
     color: '#ef4444',
-    roles: ['DUEÑO', 'CAJERO'],
+    roles: TODOS,
     children: [
       { label: 'Ventas', to: '/dashboard/transacciones/ventas' },
-      { label: 'Movimiento de Caja', to: '/dashboard/transacciones/movimientos' },
-      { label: 'Control de Turno', to: '/dashboard/transacciones/control-caja' },
+      { label: 'Movimiento de Caja', to: '/dashboard/transacciones/movimientos', roles: CAJA },
+      { label: 'Control de Turno', to: '/dashboard/transacciones/control-caja', roles: CAJA },
     ],
   },
   {
     label: 'Colaboradores',
     icon: IconUserGroup,
     color: '#ec4899',
-    roles: ['DUEÑO'],
+    roles: SOLO_DUENO,
     children: [
       { label: 'Colaboradores', to: '/dashboard/colaboradores/colaboradores' },
       { label: 'Cargos', to: '/dashboard/colaboradores/cargos' },
       { label: 'Usuarios', to: '/dashboard/colaboradores/usuarios' },
     ],
   },
-  { label: 'Productos', to: '/dashboard/productos', icon: IconBox, color: '#eab308', roles: ['DUEÑO', 'CAJERO'] },
-  { label: 'Clientes', to: '/dashboard/clientes', icon: IconUserCircle, color: '#3b82f6', roles: ['DUEÑO', 'CAJERO'] },
-  { label: 'Reportes', to: '/dashboard/reportes', icon: IconBarChart, color: '#f43f5e', roles: ['DUEÑO'] },
+  { label: 'Productos', to: '/dashboard/productos', icon: IconBox, color: '#eab308', roles: SOLO_DUENO },
+  { label: 'Clientes', to: '/dashboard/clientes', icon: IconUserCircle, color: '#3b82f6', roles: TODOS },
+  { label: 'Reportes', to: '/dashboard/reportes', icon: IconBarChart, color: '#f43f5e', roles: SOLO_DUENO },
   // Lleva al catálogo público (la tienda en "/") para ver los productos
   // tal como los ven los clientes.
-  { label: 'Catálogo', to: '/', icon: IconCart, color: '#5433eb', roles: ['DUEÑO', 'CAJERO'] },
+  { label: 'Catálogo', to: '/', icon: IconCart, color: '#5433eb', roles: TODOS },
 ];
 
-function Sidebar({ role = 'DUEÑO', collapsed = false, onLogout }) {
-  const items = NAV_ITEMS.filter((item) => item.roles.includes(role));
+function Sidebar({ role, collapsed = false, onLogout }) {
+  const items = NAV_ITEMS.filter((item) => item.roles.includes(role)).map((item) =>
+    item.children
+      ? { ...item, children: item.children.filter((hijo) => !hijo.roles || hijo.roles.includes(role)) }
+      : item
+  );
   const { pathname } = useLocation();
 
   // Solo un grupo abierto a la vez, igual que el acordeón del sidebar
@@ -90,7 +96,7 @@ function Sidebar({ role = 'DUEÑO', collapsed = false, onLogout }) {
         {!collapsed && (
           <div className="sidebar__brand-text">
             <span className="sidebar__brand-name">MS Cristian</span>
-            <span className="sidebar__brand-role">{role}</span>
+            <span className="sidebar__brand-role">{NOMBRE_ROL[role] ?? role}</span>
           </div>
         )}
       </div>

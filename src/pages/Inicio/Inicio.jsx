@@ -77,10 +77,14 @@ function Inicio() {
             listarVentas().catch(() => []),
           ]);
           setCajero(colaboradores.find((c) => c.value === String(t.idColaborador))?.label ?? '—');
-          // El backend no guarda el turno en cada venta: se toman las
-          // registradas desde la hora de apertura (un turno abierto a la vez).
+          // Ventas del turno: por idTurnoCaja (backend nuevo) o, si no viene,
+          // las registradas desde la hora de apertura.
           const desde = new Date(t.apertura).getTime();
-          setVentasTurno(ventas.filter((v) => new Date(v.fecha).getTime() >= desde));
+          setVentasTurno(
+            ventas.filter((v) =>
+              v.idTurnoCaja != null ? v.idTurnoCaja === t.idTurnoCaja : new Date(v.fecha).getTime() >= desde
+            )
+          );
         }
       } catch {
         setError(true);

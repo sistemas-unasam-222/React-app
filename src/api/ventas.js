@@ -3,22 +3,44 @@ import { listarClientes } from './clientes.js';
 
 // Ventas (GET/POST /api/ventas). El backend toma el precio de cada producto
 // de la base de datos, descuenta el stock y calcula subtotal/IGV/vuelto: los
-// precios de venta YA incluyen IGV (subtotal = total / 1.18).
-function adaptarVenta(dto, nombresClientes) {
+// precios de venta YA incluyen IGV (subtotal = total / 1.18). Cada venta lleva
+// una serie de comprobante (B001, F001...) y el backend genera su número.
+
+// Normaliza una venta de GET /api/ventas. Acepta la forma nueva (comprobante,
+// cliente y resumenPago anidados) y la anterior (campos planos), para que el
+// front siga funcionando mientras el backend se actualiza.
+export function adaptarVenta(dto, nombresClientes = new Map()) {
+  const pago = dto.resumenPago ?? dto;
+  const comprobante = typeof dto.comprobante === 'object' && dto.comprobante !== null ? dto.comprobante : null;
+  const cliente =
+    typeof dto.cliente === 'object' && dto.cliente !== null
+      ? dto.cliente.nombreCompleto
+      : nombresClientes.get(String(dto.cliente)) ?? dto.cliente;
   return {
     codigo: dto.idVenta,
     fecha: dto.fecha,
-    // El backend devuelve el id del cliente en este campo: se cambia por su nombre
-    cliente: nombresClientes.get(String(dto.cliente)) ?? dto.cliente,
-    comprobante: dto.comprobante,
-    metodoPago: dto.metodoPago,
+    idTurnoCaja: dto.idTurnoCaja ?? null,
+    cliente,
+    comprobante: comprobante
+      ? comprobante.comprobanteFormateado || comprobante.tipoComprobante
+      : dto.comprobante,
+    tipoComprobante: comprobante ? comprobante.tipoComprobante : dto.comprobante,
+    metodoPago: pago.metodoPago,
     items: (dto.detalles ?? []).length,
-    total: Number(dto.total ?? 0),
+    total: Number(pago.total ?? 0),
+    detalles: (dto.detalles ?? []).map((d) => ({
+      idProducto: d.idProducto ?? d.idproducto,
+      cantidad: Number(d.cantidad ?? 0),
+      total: Number(d.total ?? 0),
+    })),
   };
 }
 
 export async function listarVentas() {
-  const [{ data }, clientes] = await Promise.all([api.get('/ventas'), listarClientes().catch(() => [])]);
+  const { data } = await api.get('/ventas');
+  // Respuesta antigua: el cliente venía como id, se cambia por su nombre
+  const necesitaNombres = data.some((v) => typeof v.cliente !== 'object');
+  const clientes = necesitaNombres ? await listarClientes().catch(() => []) : [];
   const nombresClientes = new Map(
     clientes.map((c) => [String(c.id), [c.nombres, c.apellidoPa, c.apellidoMa].filter(Boolean).join(' ')])
   );
@@ -33,15 +55,22 @@ export async function obtenerTurnoAbierto() {
   return abiertos.reduce((a, b) => (b.idTurnoCaja > a.idTurnoCaja ? b : a));
 }
 
-// carrito: [{ idProducto, cantidad }]
-export async function registrarVenta({ idTurnoCaja, idCliente, idTipoComprobante, idMetodoPago, montoRecibido, carrito }) {
+// carrito: [{ idProducto, cantidad }]. `numero` es opcional: si no se envía,
+// el backend usa el siguiente correlativo de la serie.
+export async function registrarVenta({ idSerie, numero, idTurnoCaja, idCliente, idMetodoPago, montoRecibido, carrito }) {
   const { data } = await api.post('/ventas', {
+    idSerie: Number(idSerie),
+    ...(numero ? { numero: String(numero).trim() } : {}),
     idTurnoCaja,
     idCliente: Number(idCliente),
-    idTipoComprobante: Number(idTipoComprobante),
     idMetodoPago: Number(idMetodoPago),
     montoRecibido: Number(montoRecibido),
     detalles: carrito.map((i) => ({ idProducto: i.idProducto, cantidad: i.cantidad })),
   });
-  return { vuelto: Number(data.vuelto ?? 0), total: Number(data.total ?? 0) };
+  const pago = data.resumenPago ?? data;
+  return {
+    vuelto: Number(pago.vuelto ?? 0),
+    total: Number(pago.total ?? 0),
+    comprobante: data.comprobante?.comprobanteFormateado ?? '',
+  };
 }

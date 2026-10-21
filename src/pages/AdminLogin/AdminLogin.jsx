@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { iniciarSesion } from '../../api/auth.js';
+import { mensajeDeError } from '../../api/errores.js';
+import { obtenerSesion } from '../../auth/sesion.js';
 import './AdminLogin.css';
 
-// Login del PERSONAL (Dueño/Cajero) — distinto del login de clientes
+// Login del PERSONAL (Dueño/Cajero/Vendedor) — distinto del login de clientes
 // (pages/Login). Sin opción de "Crear cuenta": las cuentas del personal las
-// da de alta un administrador, no se auto-registran. Todo es visual por
-// ahora, sin conexión real al backend.
+// da de alta el dueño en Colaboradores > Usuarios. El backend valida la
+// contraseña y devuelve el rol; el menú se arma según ese rol.
 function validarCampos(form) {
   const errores = {};
   for (const campo of form.elements) {
@@ -16,11 +19,24 @@ function validarCampos(form) {
   return errores;
 }
 
+// Solo se vuelve a rutas internas del panel (nunca a otro sitio)
+function destinoSeguro(volver) {
+  return volver && volver.startsWith('/dashboard') ? volver : '/dashboard';
+}
+
 function AdminLogin() {
   const [errores, setErrores] = useState({});
+  const [errorLogin, setErrorLogin] = useState('');
+  const [enviando, setEnviando] = useState(false);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const destino = destinoSeguro(params.get('volver'));
+
+  // Si ya hay una sesión válida, directo al panel
+  if (obtenerSesion()) return <Navigate to={destino} replace />;
 
   const handleChange = (event) => {
+    setErrorLogin('');
     const { name, value } = event.target;
     if (!value.trim()) return;
     setErrores((previos) => {
@@ -30,14 +46,21 @@ function AdminLogin() {
     });
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const nuevosErrores = validarCampos(event.target);
+    const form = event.target;
+    const nuevosErrores = validarCampos(form);
     setErrores(nuevosErrores);
-    if (Object.keys(nuevosErrores).length === 0) {
-      // TODO: conectar con el endpoint real de autenticación del personal
-      // (el backend determina el rol —Dueño/Cajero— automáticamente)
-      navigate('/dashboard');
+    if (Object.keys(nuevosErrores).length > 0) return;
+
+    setEnviando(true);
+    setErrorLogin('');
+    try {
+      await iniciarSesion(form.usuario.value, form.password.value);
+      navigate(destino, { replace: true });
+    } catch (error) {
+      setErrorLogin(mensajeDeError(error, 'No se pudo iniciar sesión.'));
+      setEnviando(false);
     }
   };
 
@@ -53,6 +76,7 @@ function AdminLogin() {
             type="text"
             name="usuario"
             placeholder="Usuario"
+            autoComplete="username"
             required
             onChange={handleChange}
             className={errores.usuario ? 'admin-login__input--error' : ''}
@@ -65,6 +89,7 @@ function AdminLogin() {
             type="password"
             name="password"
             placeholder="Contraseña"
+            autoComplete="current-password"
             required
             onChange={handleChange}
             className={errores.password ? 'admin-login__input--error' : ''}
@@ -72,7 +97,15 @@ function AdminLogin() {
           {errores.password && <span className="admin-login__error">{errores.password}</span>}
         </label>
 
-        <button type="submit" className="admin-login__btn">Ingresar</button>
+        {errorLogin && (
+          <span className="admin-login__error" role="alert">
+            {errorLogin}
+          </span>
+        )}
+
+        <button type="submit" className="admin-login__btn" disabled={enviando}>
+          {enviando ? 'Ingresando…' : 'Ingresar'}
+        </button>
       </form>
     </div>
   );

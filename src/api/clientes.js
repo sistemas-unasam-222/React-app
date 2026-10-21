@@ -1,65 +1,60 @@
 import api from './axios.js';
-import { actualizarEmpresa, actualizarPersona, asegurarTercero, listarTerceros } from './terceros.js';
+import { actualizarEmpresa, actualizarPersona } from './terceros.js';
 
-// Clientes (GET/POST /api/clientes). Los datos personales vienen del tercero:
-// se cruzan por idtercero con GET /api/terceros. El backend no permite
-// eliminar clientes.
-export async function listarClientes() {
-  const [{ data: clientes }, terceros] = await Promise.all([api.get('/clientes'), listarTerceros()]);
-  const porId = new Map(terceros.map((t) => [t.idTercero, t]));
-  return clientes.map((c) => {
-    const t = porId.get(c.idtercero) ?? {};
-    const esEmpresa = Boolean(t.ruc);
-    return {
-      id: c.idtercero,
-      numeroDoc: t.dni || t.ruc || '',
-      nombres: esEmpresa ? t.razonSocial : t.nombres,
-      apellidoPa: t.apellidoPa ?? '',
-      apellidoMa: t.apellidoMa ?? '',
-      correo: c.correo ?? t.correo ?? '',
-      celular: c.celular ?? t.celular ?? '',
-      direccion: t.direccion ?? '',
-      historial: c.historial ?? 0,
-      categoria: c.categoriaCliente ?? '',
-    };
-  });
-}
-
-// Busca un cliente por DNI/RUC consultando al backend en el momento (no a
-// una lista ya cargada, que puede estar desactualizada). Devuelve el mismo
-// formato que listarClientes, o null si ese documento no es cliente.
-export async function buscarClientePorDocumento(documento) {
-  const doc = documento.trim();
-  const terceros = await listarTerceros();
-  const t = terceros.find((x) => (x.dni || x.ruc) === doc && x.esCliente);
-  if (!t) return null;
-  const esEmpresa = Boolean(t.ruc);
+// Clientes (/api/clientes). El backend ya devuelve el documento, nombres y
+// dirección de cada cliente, así que no hace falta pedir /api/terceros aparte.
+// El backend no permite eliminar clientes.
+function adaptarCliente(c) {
   return {
-    id: t.idTercero,
-    numeroDoc: doc,
-    nombres: esEmpresa ? t.razonSocial : t.nombres,
-    apellidoPa: t.apellidoPa ?? '',
-    apellidoMa: t.apellidoMa ?? '',
-    correo: t.correo ?? '',
-    celular: t.celular ?? '',
-    direccion: t.direccion ?? '',
-    historial: t.historial ?? 0,
-    categoria: '',
+    id: c.idtercero,
+    numeroDoc: c.numeroDocumento ?? '',
+    nombres: c.nombres ?? c.nombreCompleto ?? '',
+    apellidoPa: c.apellidoPa ?? '',
+    apellidoMa: c.apellidoMa ?? '',
+    correo: c.correo ?? '',
+    celular: c.celular ?? '',
+    direccion: c.direccion ?? '',
+    historial: c.historial ?? 0,
+    categoria: c.categoriaCliente ?? '',
   };
 }
 
-export async function crearCliente(formulario) {
-  const terceros = await listarTerceros();
-  const doc = formulario.numeroDoc.trim();
-  const existente = terceros.find((t) => (t.dni || t.ruc) === doc);
-  if (existente?.esCliente) throw new Error(`El documento ${doc} ya está registrado como cliente.`);
+export async function listarClientes() {
+  const { data } = await api.get('/clientes');
+  return data.map(adaptarCliente);
+}
 
-  const idtercero = await asegurarTercero(
-    doc,
-    { ...formulario, razonSocial: formulario.nombres },
-    terceros
-  );
-  await api.post('/clientes', { idtercero });
+// Busca un cliente por DNI/RUC directamente en el backend (una sola consulta).
+// Devuelve null si ese documento no es cliente.
+export async function buscarClientePorDocumento(documento) {
+  try {
+    const { data } = await api.get(`/clientes/documento/${encodeURIComponent(documento.trim())}`);
+    return adaptarCliente(data);
+  } catch (error) {
+    if (error?.response?.status === 404) return null;
+    throw error;
+  }
+}
+
+// Cliente genérico para ventas sin DNI. El backend lo crea si todavía no existe.
+export async function obtenerClienteVarios() {
+  const { data } = await api.get('/clientes/varios');
+  return adaptarCliente(data);
+}
+
+// Registra el cliente en una sola llamada: el backend crea la persona/empresa
+// si no existe y la hace cliente. Si ya era cliente, devuelve el existente.
+export async function crearCliente(formulario) {
+  const { data } = await api.post('/clientes/registro-rapido', {
+    documento: formulario.numeroDoc.trim(),
+    nombres: formulario.nombres.trim(),
+    apellidoPa: formulario.apellidoPa?.trim() ?? '',
+    apellidoMa: formulario.apellidoMa?.trim() ?? '',
+    celular: formulario.celular.trim(),
+    correo: formulario.correo?.trim() ?? '',
+    direccion: formulario.direccion?.trim() ?? '',
+  });
+  return adaptarCliente(data);
 }
 
 export async function actualizarCliente(id, formulario) {

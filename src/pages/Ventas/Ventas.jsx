@@ -14,10 +14,15 @@ import {
 } from '../../components/icons/icons.jsx';
 import { listarVentas, obtenerTurnoAbierto, registrarVenta } from '../../api/ventas.js';
 import { listarProductosAdmin } from '../../api/productos.js';
-import { buscarClientePorDocumento, crearCliente, listarClientes } from '../../api/clientes.js';
+import {
+  buscarClientePorDocumento,
+  crearCliente,
+  listarClientes,
+  obtenerClienteVarios,
+} from '../../api/clientes.js';
 import { consultarDni, consultarRuc } from '../../api/consultas.js';
-import { CELULAR_GENERICO, DIRECCION_PREDETERMINADA } from '../../utils/clienteRapido.js';
-import { listarMetodosPago, listarTiposComprobante } from '../../api/catalogos.js';
+import { DIRECCION_PREDETERMINADA } from '../../utils/clienteRapido.js';
+import { listarMetodosPago, listarSeries, listarTiposComprobante } from '../../api/catalogos.js';
 import { mensajeDeError } from '../../api/errores.js';
 import './Ventas.css';
 
@@ -197,7 +202,7 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
     apellidoMa: '',
     correo: '',
     // Predeterminados: con un solo clic se registra. Se pueden reemplazar.
-    celular: CELULAR_GENERICO,
+    celular: '',
     direccion: DIRECCION_PREDETERMINADA,
   });
   const [error, setError] = useState('');
@@ -262,7 +267,7 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
   function validar() {
     if (!datos.nombres.trim()) return esEmpresa ? 'La razón social es obligatoria.' : 'Los nombres son obligatorios.';
     if (!esEmpresa && (!datos.apellidoPa.trim() || !datos.apellidoMa.trim())) return 'Ingresa ambos apellidos.';
-    if (!/^\d{9}$/.test(datos.celular.trim())) return 'El celular debe tener 9 dígitos.';
+    if (datos.celular.trim() && !/^\d{9}$/.test(datos.celular.trim())) return 'El celular debe tener 9 dígitos.';
     if (datos.correo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim())) return 'El correo no es válido.';
     return null;
   }
@@ -277,14 +282,11 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
     setError('');
     setGuardando(true);
     try {
-      await crearCliente({ ...datos, numeroDoc: documento });
-      await onRegistrado(documento);
+      // Una sola llamada: el backend crea la persona/empresa y el cliente (o
+      // devuelve el que ya existía) y responde con el cliente listo para usar.
+      const nuevo = await crearCliente({ ...datos, numeroDoc: documento });
+      onRegistrado(nuevo);
     } catch (err) {
-      // Si ya era cliente, no es un error: se selecciona directamente
-      if (/ya está registrado como cliente/i.test(err?.message ?? '')) {
-        await onRegistrado(documento);
-        return;
-      }
       setError(mensajeDeError(err, 'No se pudo registrar el cliente.'));
     } finally {
       setGuardando(false);
@@ -364,7 +366,7 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
             </>
           )}
           <label className="crud__campo">
-            Celular *
+            Celular <span className="pos-opcional">(opcional)</span>
             <input
               ref={celularRef}
               value={datos.celular}
@@ -374,9 +376,6 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
               placeholder="987654321"
               inputMode="numeric"
             />
-            {datos.celular === CELULAR_GENERICO && (
-              <span className="pos-opcional">Genérico: escribe el real si el cliente lo da</span>
-            )}
           </label>
           <label className="crud__campo">
             Correo <span className="pos-opcional">(opcional)</span>
@@ -466,11 +465,29 @@ function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecarg
     }
   }
 
-  async function alRegistrar(doc) {
-    const lista = await onRecargarClientes();
-    const nuevo = lista.find((c) => c.numeroDoc === doc) ?? (await buscarClientePorDocumento(doc));
-    onSeleccionar(nuevo ?? null);
+  function alRegistrar(nuevo) {
+    onSeleccionar(nuevo);
     setRegistrando(false);
+    onRecargarClientes(); // en segundo plano, para las próximas búsquedas
+  }
+
+  // "Cliente varios" lo resuelve el backend (lo crea si todavía no existe)
+  async function usarClienteVarios() {
+    setDocumento(DOC_CLIENTE_VARIOS);
+    setMensaje('');
+    if (clienteVarios) {
+      onSeleccionar(clienteVarios);
+      return;
+    }
+    setBuscando(true);
+    try {
+      onSeleccionar(await obtenerClienteVarios());
+      onRecargarClientes();
+    } catch (err) {
+      setMensaje(mensajeDeError(err, 'No se pudo obtener el cliente varios.'));
+    } finally {
+      setBuscando(false);
+    }
   }
 
   function cambiarCliente() {
@@ -533,13 +550,8 @@ function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecarg
         <button
           type="button"
           className="pos-enlace"
-          onClick={() => {
-            // Si "Cliente varios" aún no existe en la base de datos, se busca
-            // en el backend y, si tampoco está, se ofrece crearlo con un clic.
-            setDocumento(DOC_CLIENTE_VARIOS);
-            if (clienteVarios) onSeleccionar(clienteVarios);
-            else buscar(DOC_CLIENTE_VARIOS);
-          }}
+          onClick={usarClienteVarios}
+          disabled={buscando}
         >
           Vender sin DNI (Cliente varios)
         </button>
@@ -548,7 +560,7 @@ function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecarg
       {registrando && (
         <>
           <p className="pos-cliente__aviso pos-cliente__aviso--info">
-            Cliente nuevo: completa su celular para registrarlo.
+            Cliente nuevo: revisa sus datos y regístralo.
           </p>
           <RegistroRapido
             documento={documento.trim()}
@@ -569,6 +581,7 @@ function Ventas() {
   const [clientes, setClientes] = useState([]);
   const [metodos, setMetodos] = useState([]);
   const [comprobantes, setComprobantes] = useState([]);
+  const [series, setSeries] = useState([]);
   const [turno, setTurno] = useState(null);
   const [turnoCargado, setTurnoCargado] = useState(false);
   const [historial, setHistorial] = useState([]);
@@ -577,6 +590,7 @@ function Ventas() {
   const [canasta, setCanasta] = useState([]);
   const [cliente, setCliente] = useState(null);
   const [idComprobante, setIdComprobante] = useState('');
+  const [idSerie, setIdSerie] = useState('');
   const [idMetodo, setIdMetodo] = useState('');
   const [montoRecibido, setMontoRecibido] = useState('');
 
@@ -628,6 +642,9 @@ function Ventas() {
         setIdComprobante((boleta ?? lista[0])?.value ?? '');
       })
       .catch(() => setComprobantes([]));
+    listarSeries()
+      .then(setSeries)
+      .catch(() => setSeries([]));
     obtenerTurnoAbierto()
       .then(setTurno)
       .catch(() => setTurno(null))
@@ -648,6 +665,9 @@ function Ventas() {
 
   const comprobanteSel = comprobantes.find((c) => c.value === idComprobante);
   const esFactura = /factura/i.test(comprobanteSel?.label ?? '');
+  // Series del comprobante elegido (B001, F001...). Si hay una sola se usa sola.
+  const seriesDelTipo = series.filter((s) => s.idTipoComprobante === idComprobante);
+  const serieSel = seriesDelTipo.find((s) => s.value === idSerie) ?? seriesDelTipo[0];
   const metodoSel = metodos.find((m) => m.value === idMetodo);
   const esEfectivo = /efectivo/i.test(metodoSel?.label ?? '');
 
@@ -668,6 +688,7 @@ function Ventas() {
   const pendientes = [];
   if (!turno) pendientes.push('abrir un turno de caja');
   if (canasta.length === 0) pendientes.push('agregar productos');
+  if (idComprobante && !serieSel) pendientes.push('registrar una serie para este comprobante');
   if (!cliente) pendientes.push(esFactura ? 'identificar al cliente con RUC' : 'identificar al cliente');
   if (esEfectivo && canasta.length > 0 && (montoRecibido === '' || faltaDinero)) {
     pendientes.push('ingresar el monto recibido');
@@ -713,7 +734,7 @@ function Ventas() {
       const resultado = await registrarVenta({
         idTurnoCaja: turno.idTurnoCaja,
         idCliente: cliente.id,
-        idTipoComprobante: idComprobante,
+        idSerie: serieSel.value,
         idMetodoPago: idMetodo,
         montoRecibido: recibido.toFixed(2),
         carrito: canasta,
@@ -722,7 +743,7 @@ function Ventas() {
         total: resultado.total || total,
         vuelto: resultado.vuelto,
         cliente: cliente.numeroDoc === DOC_CLIENTE_VARIOS ? 'Cliente varios' : nombreCliente(cliente),
-        comprobante: comprobanteSel?.label ?? '',
+        comprobante: resultado.comprobante || `${comprobanteSel?.label ?? ''} ${serieSel.label}`,
       });
       nuevaVenta();
       cargarHistorial();
@@ -784,6 +805,21 @@ function Ventas() {
                   </button>
                 ))}
               </div>
+              {seriesDelTipo.length > 1 && (
+                <div className="pos-segmento">
+                  {seriesDelTipo.map((s) => (
+                    <button
+                      key={s.value}
+                      type="button"
+                      className={`pos-segmento__op ${s.value === serieSel?.value ? 'pos-segmento__op--activa' : ''}`}
+                      onClick={() => setIdSerie(s.value)}
+                    >
+                      Serie {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {seriesDelTipo.length === 1 && <small>Serie {serieSel.label}</small>}
             </div>
 
             <div className="pos-campo">
