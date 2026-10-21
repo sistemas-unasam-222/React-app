@@ -24,6 +24,7 @@ import { consultarDni, consultarRuc } from '../../api/consultas.js';
 import { DIRECCION_PREDETERMINADA } from '../../utils/clienteRapido.js';
 import { listarMetodosPago, listarSeries, listarTiposComprobante } from '../../api/catalogos.js';
 import { mensajeDeError } from '../../api/errores.js';
+import { RUTAS } from '../../rutas.js';
 import './Ventas.css';
 
 // Punto de venta (POS) conectado al backend (POST /api/ventas).
@@ -764,7 +765,7 @@ function Ventas() {
         <div className="pos-alerta">
           <IconAlertTriangle size={18} />
           <span>No hay un turno de caja abierto: no se pueden registrar ventas.</span>
-          <Link to="/dashboard/transacciones/control-caja">Abrir caja</Link>
+          <Link to={RUTAS.turno}>Abrir caja</Link>
         </div>
       )}
 

@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { IconBarChart, IconCart, IconCash, IconRepeat } from '../../components/icons/icons.jsx';
 import { listarColaboradoresOpciones, obtenerTurnoAbierto } from '../../api/caja.js';
 import { listarVentas } from '../../api/ventas.js';
+import { CAJA, SOLO_DUENO, TODOS, tieneRol } from '../../auth/permisos.js';
+import { obtenerSesion } from '../../auth/sesion.js';
+import { RUTAS } from '../../rutas.js';
 import './Inicio.css';
 
 function formatearSoles(valor) {
@@ -22,12 +25,14 @@ function saludo() {
 
 // Accesos directos a lo que más se usa en el día a día.
 // `requiereTurno`: solo se habilita con un turno de caja abierto.
+// `roles`: quién ve cada acceso (los mismos permisos que su página).
 const ACCIONES = [
   {
     titulo: 'Abrir Punto de Venta',
     descripcion: 'Registrar una venta',
     icono: IconCart,
-    ruta: '/dashboard/transacciones/ventas',
+    ruta: RUTAS.puntoDeVenta,
+    roles: TODOS,
     color: '#6366f1',
     principal: true,
     requiereTurno: true,
@@ -36,14 +41,16 @@ const ACCIONES = [
     titulo: 'Control de Caja',
     descripcion: 'Apertura, cierre y arqueo',
     icono: IconCash,
-    ruta: '/dashboard/transacciones/control-caja',
+    ruta: RUTAS.turno,
+    roles: CAJA,
     color: '#0ea5e9',
   },
   {
     titulo: 'Registrar Flujos',
     descripcion: 'Ingresos y egresos de caja',
     icono: IconRepeat,
-    ruta: '/dashboard/transacciones/movimientos',
+    ruta: RUTAS.movimientos,
+    roles: CAJA,
     color: '#f59e0b',
     requiereTurno: true,
   },
@@ -51,7 +58,8 @@ const ACCIONES = [
     titulo: 'Reportes',
     descripcion: 'Ventas y rendimiento',
     icono: IconBarChart,
-    ruta: '/dashboard/reportes',
+    ruta: RUTAS.reportes,
+    roles: SOLO_DUENO,
     color: '#f43f5e',
   },
 ];
@@ -118,7 +126,7 @@ function Inicio() {
 
       <h2 className="inicio__seccion">Acciones rápidas</h2>
       <div className="inicio__acciones">
-        {ACCIONES.map(({ titulo, descripcion, icono: Icono, ruta, color, principal, requiereTurno }) => {
+        {ACCIONES.filter((accion) => tieneRol(obtenerSesion(), accion.roles)).map(({ titulo, descripcion, icono: Icono, ruta, color, principal, requiereTurno }) => {
           const bloqueada = requiereTurno && !cargando && !turno;
           return (
             <button
@@ -194,7 +202,7 @@ function Inicio() {
                   <button
                     type="button"
                     className="inicio__boton"
-                    onClick={() => navigate('/dashboard/transacciones/control-caja')}
+                    onClick={() => navigate(RUTAS.turno)}
                   >
                     Aperturar caja
                   </button>

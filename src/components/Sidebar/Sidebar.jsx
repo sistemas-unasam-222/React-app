@@ -3,76 +3,83 @@ import { NavLink, useLocation } from 'react-router-dom';
 import {
   IconHome,
   IconTag,
-  IconUsers,
-  IconRepeat,
   IconUserGroup,
   IconBox,
-  IconUserCircle,
   IconBarChart,
   IconCart,
+  IconCash,
+  IconTruck,
   IconChevronDown,
   IconLogOut,
 } from '../icons/icons.jsx';
 import { CAJA, NOMBRE_ROL, SOLO_DUENO, TODOS } from '../../auth/permisos.js';
+import { RUTAS } from '../../rutas.js';
 import './Sidebar.css';
 
-// Base del menú lateral, calcada de la estructura real de
-// plantillaDueno.html (sales-app): los ítems con `children` son los que
-// ahí tienen submenú (has-submenu / submenu-toggle); los que solo tienen
-// `to` van directo a su página. `roles` indica quién ve cada ítem (también
-// en los submenús); debe coincidir con las rutas de App.jsx y el backend.
+// Menú lateral agrupado por área de trabajo: Caja, Ventas, Compras,
+// Inventario y Personal. Los ítems con `children` tienen submenú; los que
+// solo tienen `to` van directo a su página. `roles` indica quién ve cada
+// ítem (también en los submenús); debe coincidir con las rutas de App.jsx y
+// el backend. Las URLs vienen de rutas.js.
 const NAV_ITEMS = [
-  { label: 'Inicio', to: '/dashboard', icon: IconHome, color: '#8b5cf6', roles: TODOS },
+  { label: 'Inicio', to: RUTAS.inicio, icon: IconHome, color: '#8b5cf6', roles: TODOS },
   {
-    label: 'Detalle producto',
-    icon: IconTag,
-    color: '#f59e0b',
-    roles: SOLO_DUENO,
+    label: 'Caja',
+    icon: IconCash,
+    color: '#0ea5e9',
+    roles: CAJA,
     children: [
-      { label: 'Estado', to: '/dashboard/detalle-producto/estado' },
-      { label: 'Categorías', to: '/dashboard/detalle-producto/categorias' },
-      { label: 'Calidad', to: '/dashboard/detalle-producto/calidad' },
-      { label: 'Compras', to: '/dashboard/detalle-producto/compras' },
+      { label: 'Control de Turno', to: RUTAS.turno },
+      { label: 'Movimientos de Caja', to: RUTAS.movimientos },
     ],
   },
   {
-    label: 'Contactos',
-    icon: IconUsers,
-    color: '#22c55e',
-    roles: SOLO_DUENO,
-    children: [
-      { label: 'Clientes', to: '/dashboard/contactos/clientes' },
-      { label: 'Proveedores', to: '/dashboard/contactos/proveedores' },
-    ],
-  },
-  {
-    label: 'Transacciones',
-    icon: IconRepeat,
+    label: 'Ventas',
+    icon: IconCart,
     color: '#ef4444',
     roles: TODOS,
     children: [
-      { label: 'Ventas', to: '/dashboard/transacciones/ventas' },
-      { label: 'Movimiento de Caja', to: '/dashboard/transacciones/movimientos', roles: CAJA },
-      { label: 'Control de Turno', to: '/dashboard/transacciones/control-caja', roles: CAJA },
+      { label: 'Punto de Venta', to: RUTAS.puntoDeVenta },
+      { label: 'Clientes', to: RUTAS.clientes },
     ],
   },
   {
-    label: 'Colaboradores',
+    label: 'Compras',
+    icon: IconTruck,
+    color: '#22c55e',
+    roles: SOLO_DUENO,
+    children: [
+      { label: 'Compras', to: RUTAS.compras },
+      { label: 'Proveedores', to: RUTAS.proveedores },
+    ],
+  },
+  {
+    label: 'Inventario',
+    icon: IconBox,
+    color: '#eab308',
+    roles: SOLO_DUENO,
+    children: [
+      { label: 'Productos', to: RUTAS.productos },
+      { label: 'Categorías', to: RUTAS.categorias },
+      { label: 'Estado', to: RUTAS.estados },
+      { label: 'Calidad', to: RUTAS.calidades },
+    ],
+  },
+  {
+    label: 'Personal',
     icon: IconUserGroup,
     color: '#ec4899',
     roles: SOLO_DUENO,
     children: [
-      { label: 'Colaboradores', to: '/dashboard/colaboradores/colaboradores' },
-      { label: 'Cargos', to: '/dashboard/colaboradores/cargos' },
-      { label: 'Usuarios', to: '/dashboard/colaboradores/usuarios' },
+      { label: 'Colaboradores', to: RUTAS.colaboradores },
+      { label: 'Cargos', to: RUTAS.cargos },
+      { label: 'Usuarios', to: RUTAS.usuarios },
     ],
   },
-  { label: 'Productos', to: '/dashboard/productos', icon: IconBox, color: '#eab308', roles: SOLO_DUENO },
-  { label: 'Clientes', to: '/dashboard/clientes', icon: IconUserCircle, color: '#3b82f6', roles: TODOS },
-  { label: 'Reportes', to: '/dashboard/reportes', icon: IconBarChart, color: '#f43f5e', roles: SOLO_DUENO },
-  // Lleva al catálogo público (la tienda en "/") para ver los productos
-  // tal como los ven los clientes.
-  { label: 'Catálogo', to: '/', icon: IconCart, color: '#5433eb', roles: TODOS },
+  { label: 'Reportes', to: RUTAS.reportes, icon: IconBarChart, color: '#f43f5e', roles: SOLO_DUENO },
+  // Lleva al catálogo público (la tienda) para ver los productos tal como
+  // los ven los clientes.
+  { label: 'Catálogo', to: RUTAS.catalogo, icon: IconTag, color: '#5433eb', roles: TODOS },
 ];
 
 function Sidebar({ role, collapsed = false, onLogout }) {
@@ -150,7 +157,7 @@ function Sidebar({ role, collapsed = false, onLogout }) {
               <li key={label}>
                 <NavLink
                   to={to}
-                  end={to === '/dashboard' || to === '/'}
+                  end={to === RUTAS.inicio || to === RUTAS.catalogo}
                   className={({ isActive }) => `sidebar__item ${isActive ? 'sidebar__item--active' : ''}`}
                 >
                   <span className="sidebar__item-icon" style={{ background: color }}>

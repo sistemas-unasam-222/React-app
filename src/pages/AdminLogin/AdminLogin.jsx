@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { iniciarSesion } from '../../api/auth.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { obtenerSesion } from '../../auth/sesion.js';
+import { RUTAS } from '../../rutas.js';
 import './AdminLogin.css';
 
 // Login del PERSONAL (Dueño/Cajero/Vendedor) — distinto del login de clientes
@@ -21,7 +22,7 @@ function validarCampos(form) {
 
 // Solo se vuelve a rutas internas del panel (nunca a otro sitio)
 function destinoSeguro(volver) {
-  return volver && volver.startsWith('/dashboard') ? volver : '/dashboard';
+  return volver && volver.startsWith(RUTAS.inicio) ? volver : RUTAS.inicio;
 }
 
 function AdminLogin() {

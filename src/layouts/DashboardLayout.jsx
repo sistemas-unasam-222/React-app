@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar/Sidebar.jsx';
 import Topbar from '../components/Topbar/Topbar.jsx';
 import { TituloPaginaProvider } from './TituloPagina.jsx';
 import { cerrarSesion, obtenerSesion } from '../auth/sesion.js';
+import { RUTAS } from '../rutas.js';
 import './DashboardLayout.css';
 
 // Layout base compartido por todo el panel (equivalente a las plantillas
@@ -22,7 +23,7 @@ function DashboardLayout() {
 
   const handleLogout = () => {
     cerrarSesion();
-    navigate('/admin/login', { replace: true });
+    navigate(RUTAS.login, { replace: true });
   };
 
   return (

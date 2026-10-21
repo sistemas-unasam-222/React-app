@@ -20,6 +20,7 @@ import Reportes from './pages/Reportes/Reportes.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import RutaProtegida from './auth/RutaProtegida.jsx';
 import { CAJA, SOLO_DUENO } from './auth/permisos.js';
+import { RUTAS, RUTAS_ANTERIORES } from './rutas.js';
 
 function App() {
   return (
@@ -28,17 +29,16 @@ function App() {
       <Route path="/" element={<Tienda />} />
       <Route path="/carrito" element={<Carrito />} />
 
-      {/* Panel interno (Dueño/Cajero) — personal del negocio */}
-      <Route path="/admin/login" element={<AdminLogin />} />
+      {/* Login del personal (Dueño/Cajero/Vendedor) */}
+      <Route path={RUTAS.login} element={<AdminLogin />} />
 
       {/* Panel interno: requiere sesión (login del personal). El rol y el
           nombre salen de la sesión, y cada ruta indica qué roles la ven
-          (lo mismo que valida el backend en SecurityConfig.java).
-          La estructura de rutas hijas calca los submenús del sidebar:
-          Detalle producto, Contactos, Transacciones y Colaboradores son
-          grupos con varias páginas. Sin "roles" = cualquier usuario. */}
+          (lo mismo que valida el backend en SecurityConfig.java). Sin
+          "roles" = cualquier usuario. Las URLs están en rutas.js y siguen
+          los grupos del menú: Caja, Ventas, Compras, Inventario y Personal. */}
       <Route
-        path="/dashboard"
+        path={RUTAS.inicio}
         element={
           <RutaProtegida>
             <DashboardLayout />
@@ -47,25 +47,35 @@ function App() {
       >
         <Route index element={<Inicio />} />
 
-        <Route path="detalle-producto/estado" element={<RutaProtegida roles={SOLO_DUENO}><Estado /></RutaProtegida>} />
-        <Route path="detalle-producto/categorias" element={<RutaProtegida roles={SOLO_DUENO}><Categorias /></RutaProtegida>} />
-        <Route path="detalle-producto/calidad" element={<RutaProtegida roles={SOLO_DUENO}><Calidad /></RutaProtegida>} />
-        <Route path="detalle-producto/compras" element={<RutaProtegida roles={SOLO_DUENO}><Compras /></RutaProtegida>} />
+        {/* Caja */}
+        <Route path={RUTAS.turno} element={<RutaProtegida roles={CAJA}><ControlCaja /></RutaProtegida>} />
+        <Route path={RUTAS.movimientos} element={<RutaProtegida roles={CAJA}><Movimientos /></RutaProtegida>} />
 
-        <Route path="contactos/clientes" element={<RutaProtegida roles={SOLO_DUENO}><Clientes /></RutaProtegida>} />
-        <Route path="contactos/proveedores" element={<RutaProtegida roles={SOLO_DUENO}><Proveedores /></RutaProtegida>} />
+        {/* Ventas */}
+        <Route path={RUTAS.puntoDeVenta} element={<Ventas />} />
+        <Route path={RUTAS.clientes} element={<Clientes />} />
 
-        <Route path="transacciones/ventas" element={<Ventas />} />
-        <Route path="transacciones/movimientos" element={<RutaProtegida roles={CAJA}><Movimientos /></RutaProtegida>} />
-        <Route path="transacciones/control-caja" element={<RutaProtegida roles={CAJA}><ControlCaja /></RutaProtegida>} />
+        {/* Compras */}
+        <Route path={RUTAS.compras} element={<RutaProtegida roles={SOLO_DUENO}><Compras /></RutaProtegida>} />
+        <Route path={RUTAS.proveedores} element={<RutaProtegida roles={SOLO_DUENO}><Proveedores /></RutaProtegida>} />
 
-        <Route path="colaboradores/colaboradores" element={<RutaProtegida roles={SOLO_DUENO}><Colaboradores /></RutaProtegida>} />
-        <Route path="colaboradores/cargos" element={<RutaProtegida roles={SOLO_DUENO}><Cargos /></RutaProtegida>} />
-        <Route path="colaboradores/usuarios" element={<RutaProtegida roles={SOLO_DUENO}><Usuarios /></RutaProtegida>} />
+        {/* Inventario */}
+        <Route path={RUTAS.productos} element={<RutaProtegida roles={SOLO_DUENO}><Productos /></RutaProtegida>} />
+        <Route path={RUTAS.categorias} element={<RutaProtegida roles={SOLO_DUENO}><Categorias /></RutaProtegida>} />
+        <Route path={RUTAS.estados} element={<RutaProtegida roles={SOLO_DUENO}><Estado /></RutaProtegida>} />
+        <Route path={RUTAS.calidades} element={<RutaProtegida roles={SOLO_DUENO}><Calidad /></RutaProtegida>} />
 
-        <Route path="productos" element={<RutaProtegida roles={SOLO_DUENO}><Productos /></RutaProtegida>} />
-        <Route path="clientes" element={<Clientes />} />
-        <Route path="reportes" element={<RutaProtegida roles={SOLO_DUENO}><Reportes /></RutaProtegida>} />
+        {/* Personal */}
+        <Route path={RUTAS.colaboradores} element={<RutaProtegida roles={SOLO_DUENO}><Colaboradores /></RutaProtegida>} />
+        <Route path={RUTAS.cargos} element={<RutaProtegida roles={SOLO_DUENO}><Cargos /></RutaProtegida>} />
+        <Route path={RUTAS.usuarios} element={<RutaProtegida roles={SOLO_DUENO}><Usuarios /></RutaProtegida>} />
+
+        <Route path={RUTAS.reportes} element={<RutaProtegida roles={SOLO_DUENO}><Reportes /></RutaProtegida>} />
+
+        {/* URLs anteriores: redirigen a las nuevas */}
+        {Object.entries(RUTAS_ANTERIORES).map(([anterior, nueva]) => (
+          <Route key={anterior} path={anterior} element={<Navigate to={nueva} replace />} />
+        ))}
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

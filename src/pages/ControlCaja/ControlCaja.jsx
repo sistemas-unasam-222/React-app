@@ -11,6 +11,7 @@ import {
   obtenerTurnoAbierto,
 } from '../../api/caja.js';
 import { mensajeDeError } from '../../api/errores.js';
+import { RUTAS } from '../../rutas.js';
 import './ControlCaja.css';
 
 function formatearSoles(valor) {
@@ -34,7 +35,7 @@ function BotonIrAVentas({ habilitado }) {
     <button
       type="button"
       className="crud__btn crud__btn--nuevo control-caja__ir-ventas"
-      onClick={() => navigate('/dashboard/transacciones/ventas')}
+      onClick={() => navigate(RUTAS.puntoDeVenta)}
       disabled={!habilitado}
       title={habilitado ? 'Ir al punto de venta' : 'Primero apertura un turno de caja'}
     >
