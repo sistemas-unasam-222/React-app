@@ -15,9 +15,9 @@ export const IMAGENES_POR_PRODUCTO = {
   // 'P0000001': '/img/productos/parlante-jbl-go4.webp',
 };
 
-// Convierte un producto tal como lo devuelve el backend
-// (GET /api/productos → ProductosResponseDTO) a la forma que usa la
-// tienda y el carrito.
+// Convierte un producto del catálogo público (GET /api/tienda/productos →
+// ProductoTiendaDTO, sin precio de compra) a la forma que usa la tienda y
+// el carrito.
 function adaptarProducto(dto) {
   const stock = dto.stockActual ?? 0;
   let estado = dto.estadoProducto ?? 'Disponible';
@@ -36,8 +36,10 @@ function adaptarProducto(dto) {
   };
 }
 
+// Tienda pública: endpoint sin sesión. /api/productos (con precio de
+// compra) queda solo para el panel interno.
 export async function obtenerProductos() {
-  const { data } = await api.get('/productos');
+  const { data } = await api.get('/tienda/productos');
   return data.map(adaptarProducto);
 }
 
