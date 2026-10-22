@@ -13,7 +13,7 @@ import {
   IconChevronDown,
   IconLogOut,
 } from '../icons/icons.jsx';
-import { CAJA, NOMBRE_ROL, SOLO_DUENO, TODOS } from '../../auth/permisos.js';
+import { NOMBRE_ROL, SOLO_DUENO, TODOS } from '../../auth/permisos.js';
 import { RUTAS } from '../../rutas.js';
 import './Sidebar.css';
 
@@ -28,10 +28,11 @@ const NAV_ITEMS = [
     label: 'Caja',
     icon: IconCash,
     color: '#0ea5e9',
-    roles: CAJA,
+    roles: TODOS,
     children: [
       { label: 'Control de Turno', to: RUTAS.turno },
       { label: 'Movimientos de Caja', to: RUTAS.movimientos },
+      { label: 'Cajas', to: RUTAS.cajas, roles: SOLO_DUENO },
     ],
   },
   {
@@ -54,7 +55,7 @@ const NAV_ITEMS = [
       { label: 'Proveedores', to: RUTAS.proveedores },
     ],
   },
-  { label: 'Productos', to: RUTAS.productos, icon: IconBox, color: '#f97316', roles: SOLO_DUENO },
+  { label: 'Productos', to: RUTAS.productos, icon: IconBox, color: '#f97316', roles: TODOS },
   {
     label: 'Inventario',
     icon: IconLayers,

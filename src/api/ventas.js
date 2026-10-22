@@ -30,6 +30,7 @@ export function adaptarVenta(dto, nombresClientes = new Map()) {
     total: Number(pago.total ?? 0),
     // EMITIDA o ANULADA (las ventas no se borran, se anulan)
     estado: dto.estado ?? 'EMITIDA',
+    idUsuario: dto.idUsuario ?? null, // quién registró la venta
     anulada: dto.estado === 'ANULADA',
     anulacion: dto.anulacion ?? null,
     detalles: (dto.detalles ?? []).map((d) => ({
@@ -51,12 +52,11 @@ export async function listarVentas() {
   return data.map((v) => adaptarVenta(v, nombresClientes)).sort((a, b) => b.codigo - a.codigo);
 }
 
-// Turno de caja abierto (sin fecha de cierre). Hace falta uno para vender.
+// Turno de caja abierto DEL USUARIO que inició sesión (cada uno trabaja en
+// su propia caja). null si no tiene ninguno abierto. Hace falta para vender.
 export async function obtenerTurnoAbierto() {
-  const { data } = await api.get('/turnos-caja');
-  const abiertos = data.filter((t) => !t.cierre);
-  if (abiertos.length === 0) return null;
-  return abiertos.reduce((a, b) => (b.idTurnoCaja > a.idTurnoCaja ? b : a));
+  const { data, status } = await api.get('/turnos-caja/mio');
+  return status === 204 || !data ? null : data;
 }
 
 // carrito: [{ idProducto, cantidad }]. `numero` es opcional: si no se envía,

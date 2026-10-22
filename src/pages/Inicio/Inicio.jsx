@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { IconBarChart, IconCart, IconCash, IconRepeat } from '../../components/icons/icons.jsx';
 import { listarColaboradoresOpciones, obtenerTurnoAbierto } from '../../api/caja.js';
 import { listarVentas } from '../../api/ventas.js';
-import { CAJA, SOLO_DUENO, TODOS, tieneRol } from '../../auth/permisos.js';
+import { SOLO_DUENO, TODOS, tieneRol } from '../../auth/permisos.js';
 import { obtenerSesion } from '../../auth/sesion.js';
 import { RUTAS } from '../../rutas.js';
 import './Inicio.css';
@@ -42,7 +42,7 @@ const ACCIONES = [
     descripcion: 'Apertura, cierre y arqueo',
     icono: IconCash,
     ruta: RUTAS.turno,
-    roles: CAJA,
+    roles: TODOS,
     color: '#0ea5e9',
   },
   {
@@ -50,7 +50,7 @@ const ACCIONES = [
     descripcion: 'Ingresos y egresos de caja',
     icono: IconRepeat,
     ruta: RUTAS.movimientos,
-    roles: CAJA,
+    roles: TODOS,
     color: '#f59e0b',
     requiereTurno: true,
   },

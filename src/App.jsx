@@ -18,10 +18,17 @@ import Usuarios from './pages/Usuarios/Usuarios.jsx';
 import Productos from './pages/Productos/Productos.jsx';
 import Reportes from './pages/Reportes/Reportes.jsx';
 import Kardex from './pages/Kardex/Kardex.jsx';
+import ConsultaProductos from './pages/ConsultaProductos/ConsultaProductos.jsx';
+import Cajas from './pages/Cajas/Cajas.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import RutaProtegida from './auth/RutaProtegida.jsx';
-import { CAJA, SOLO_DUENO } from './auth/permisos.js';
+import { DUENO, SOLO_DUENO } from './auth/permisos.js';
+import { obtenerSesion } from './auth/sesion.js';
 import { RUTAS, RUTAS_ANTERIORES } from './rutas.js';
+
+function ProductosSegunRol() {
+  return obtenerSesion()?.codigoRol === DUENO ? <Productos /> : <ConsultaProductos />;
+}
 
 function App() {
   return (
@@ -49,8 +56,9 @@ function App() {
         <Route index element={<Inicio />} />
 
         {/* Caja */}
-        <Route path={RUTAS.turno} element={<RutaProtegida roles={CAJA}><ControlCaja /></RutaProtegida>} />
-        <Route path={RUTAS.movimientos} element={<RutaProtegida roles={CAJA}><Movimientos /></RutaProtegida>} />
+        <Route path={RUTAS.turno} element={<ControlCaja />} />
+        <Route path={RUTAS.movimientos} element={<Movimientos />} />
+        <Route path={RUTAS.cajas} element={<RutaProtegida roles={SOLO_DUENO}><Cajas /></RutaProtegida>} />
 
         {/* Ventas */}
         <Route path={RUTAS.puntoDeVenta} element={<Ventas />} />
@@ -61,7 +69,8 @@ function App() {
         <Route path={RUTAS.proveedores} element={<RutaProtegida roles={SOLO_DUENO}><Proveedores /></RutaProtegida>} />
 
         {/* Inventario */}
-        <Route path={RUTAS.productos} element={<RutaProtegida roles={SOLO_DUENO}><Productos /></RutaProtegida>} />
+        {/* El dueño gestiona productos; cajero y vendedor solo los consultan (sin costo) */}
+        <Route path={RUTAS.productos} element={<ProductosSegunRol />} />
         <Route path={RUTAS.categorias} element={<RutaProtegida roles={SOLO_DUENO}><Categorias /></RutaProtegida>} />
         <Route path={RUTAS.estados} element={<RutaProtegida roles={SOLO_DUENO}><Estado /></RutaProtegida>} />
         <Route path={RUTAS.calidades} element={<RutaProtegida roles={SOLO_DUENO}><Calidad /></RutaProtegida>} />

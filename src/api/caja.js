@@ -16,10 +16,10 @@ export async function listarColaboradoresOpciones() {
   return data.map((c) => ({ value: String(c.idtercero), label: c.nombreCompleto }));
 }
 
-export async function abrirTurno({ idCaja, idColaborador, montoInicial }) {
+// El backend abre el turno a nombre del usuario que inició sesión
+export async function abrirTurno({ idCaja, montoInicial }) {
   const { data } = await api.post('/turnos-caja', {
     idCaja,
-    idColaborador: Number(idColaborador),
     montoInicial: Number(montoInicial),
   });
   return data;

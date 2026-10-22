@@ -13,7 +13,7 @@ import {
   IconUserCircle,
 } from '../../components/icons/icons.jsx';
 import { anularVenta, listarVentas, obtenerTurnoAbierto, registrarVenta } from '../../api/ventas.js';
-import { listarProductosAdmin } from '../../api/productos.js';
+import { listarProductosParaVenta } from '../../api/productos.js';
 import {
   buscarClientePorDocumento,
   crearCliente,
@@ -25,7 +25,7 @@ import { DIRECCION_PREDETERMINADA } from '../../utils/clienteRapido.js';
 import { listarMetodosPago, listarSeries, listarTiposComprobante } from '../../api/catalogos.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { RUTAS } from '../../rutas.js';
-import { CAJA, tieneRol } from '../../auth/permisos.js';
+import { CAJERO, DUENO, VENDEDOR } from '../../auth/permisos.js';
 import { obtenerSesion } from '../../auth/sesion.js';
 import { coincideBusqueda } from '../../utils/busqueda.js';
 import './Ventas.css';
@@ -592,8 +592,18 @@ function Ventas() {
   const [historial, setHistorial] = useState([]);
   const [cargandoHistorial, setCargandoHistorial] = useState(true);
   const [anulando, setAnulando] = useState(null);
-  // Anular: cajero (turno abierto) o dueño; el backend valida lo mismo
-  const puedeAnular = tieneRol(obtenerSesion(), CAJA);
+  // Anular (el backend valida lo mismo): dueño siempre; cajero con el turno
+  // abierto; vendedor solo sus propias ventas de su turno abierto.
+  const sesion = obtenerSesion();
+  function puedeAnular(venta) {
+    if (sesion?.codigoRol === DUENO || sesion?.codigoRol === CAJERO) return true;
+    return (
+      sesion?.codigoRol === VENDEDOR &&
+      venta.idUsuario === sesion.idtercero &&
+      turno != null &&
+      venta.idTurnoCaja === turno.idTurnoCaja
+    );
+  }
 
   const [canasta, setCanasta] = useState([]);
   const [cliente, setCliente] = useState(null);
@@ -609,7 +619,8 @@ function Ventas() {
   const buscadorRef = useRef(null);
 
   function cargarProductos() {
-    return listarProductosAdmin()
+    // Catálogo para vender: sin precio de compra
+    return listarProductosParaVenta()
       .then(setProductos)
       .catch(() => setProductos([]));
   }
@@ -1105,7 +1116,7 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
                         >
                           Anulada
                         </span>
-                      ) : puedeAnular ? (
+                      ) : puedeAnular(venta) ? (
                         <button
                           type="button"
                           className="pos-enlace pos-enlace--peligro"

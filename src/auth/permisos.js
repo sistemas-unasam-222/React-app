@@ -5,7 +5,6 @@ export const CAJERO = 'CAJERO';
 export const VENDEDOR = 'VENDEDOR';
 
 export const TODOS = [DUENO, CAJERO, VENDEDOR];
-export const CAJA = [DUENO, CAJERO]; // abrir/cerrar turno y movimientos
 export const SOLO_DUENO = [DUENO];
 
 // Nombre para mostrar (ej: en el menú lateral)

@@ -103,3 +103,21 @@ export async function actualizarProducto(id, formulario) {
 export async function eliminarProducto(id) {
   await api.delete(`/productos/${encodeURIComponent(id)}`);
 }
+
+// ---- Personal que vende (cajero y vendedor) ----
+// GET /api/productos/catalogo-venta: sin precio de compra ni stock mínimo.
+// Misma forma que listarProductosAdmin en los campos que usa el punto de venta.
+export async function listarProductosParaVenta() {
+  const { data } = await api.get('/productos/catalogo-venta');
+  return data.map((dto) => ({
+    id: dto.idproducto,
+    idproducto: dto.idproducto,
+    nombre: dto.nombreProducto,
+    precioVenta: Number(dto.precioVenta ?? 0),
+    stock: dto.stockActual ?? 0,
+    categoria: dto.categoriaProducto,
+    calidad: dto.calidadProducto,
+    estado: dto.estadoProducto,
+    necesitaReposicion: Boolean(dto.necesitaReposicion),
+  }));
+}

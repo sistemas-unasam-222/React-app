@@ -6,12 +6,12 @@ import {
   abrirTurno,
   cerrarTurno,
   listarCajasOpciones,
-  listarColaboradoresOpciones,
   obtenerResumenTurno,
   obtenerTurnoAbierto,
 } from '../../api/caja.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { RUTAS } from '../../rutas.js';
+import { obtenerSesion } from '../../auth/sesion.js';
 import './ControlCaja.css';
 
 function formatearSoles(valor) {
@@ -50,12 +50,10 @@ function ControlCaja() {
   const [turno, setTurno] = useState(null);
   const [resumen, setResumen] = useState(null);
   const [cajas, setCajas] = useState([]);
-  const [colaboradores, setColaboradores] = useState([]);
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
 
   const [idCaja, setIdCaja] = useState('');
-  const [idColaborador, setIdColaborador] = useState('');
   const [montoInicial, setMontoInicial] = useState('100.00');
 
   const [montoFisicoReal, setMontoFisicoReal] = useState('');
@@ -63,7 +61,6 @@ function ControlCaja() {
 
   useEffect(() => {
     listarCajasOpciones().then(setCajas).catch(() => setCajas([]));
-    listarColaboradoresOpciones().then(setColaboradores).catch(() => setColaboradores([]));
     obtenerTurnoAbierto()
       .then(async (t) => {
         setTurno(t);
@@ -75,14 +72,14 @@ function ControlCaja() {
 
   async function aperturarTurno(evento) {
     evento.preventDefault();
-    if (!idCaja || !idColaborador) {
-      setError('Selecciona la caja y el colaborador responsable.');
+    if (!idCaja) {
+      setError('Selecciona la caja.');
       return;
     }
     setError('');
     setGuardando(true);
     try {
-      const nuevo = await abrirTurno({ idCaja, idColaborador, montoInicial });
+      const nuevo = await abrirTurno({ idCaja, montoInicial });
       setTurno(nuevo);
       setResumen(await obtenerResumenTurno(nuevo.idTurnoCaja));
     } catch (e) {
@@ -141,18 +138,10 @@ function ControlCaja() {
                   ))}
                 </select>
               </label>
+              {/* El turno es de quien inicia sesión: cada uno abre su propia caja */}
               <label className="crud__campo">
-                Colaborador responsable
-                <select value={idColaborador} onChange={(e) => setIdColaborador(e.target.value)} required>
-                  <option value="" disabled>
-                    Seleccione…
-                  </option>
-                  {colaboradores.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                Responsable
+                <input type="text" value={obtenerSesion()?.nombreCompleto ?? ''} disabled />
               </label>
               <label className="crud__campo">
                 Monto Inicial de Apertura
