@@ -856,3 +856,14 @@
   margin-top: 0;
   color: #b91c1c;
 }
+
+/* Panel después de la venta: imprimir, nueva venta o mismo cliente */
+.pos-exito__acciones {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pos-enlace--tabla {
+  margin-top: 0;
+}

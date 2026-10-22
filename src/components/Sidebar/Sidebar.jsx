@@ -5,6 +5,7 @@ import {
   IconTag,
   IconUserGroup,
   IconBox,
+  IconBriefcase,
   IconLayers,
   IconBarChart,
   IconCart,
@@ -80,6 +81,13 @@ const NAV_ITEMS = [
     ],
   },
   { label: 'Reportes', to: RUTAS.reportes, icon: IconBarChart, color: '#f43f5e', roles: SOLO_DUENO },
+  {
+    label: 'Configuración',
+    icon: IconBriefcase,
+    color: '#475569',
+    roles: SOLO_DUENO,
+    children: [{ label: 'Datos del negocio', to: RUTAS.negocio }],
+  },
   // Lleva al catálogo público (la tienda) para ver los productos tal como
   // los ven los clientes.
   { label: 'Catálogo', to: RUTAS.catalogo, icon: IconTag, color: '#5433eb', roles: TODOS },

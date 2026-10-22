@@ -1,0 +1,29 @@
+/* Formulario a la izquierda y vista previa del ticket a la derecha */
+.datos-negocio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+
+.datos-negocio__vista iframe {
+  display: block;
+  width: 320px;
+  height: 560px;
+  margin: 0 auto;
+  border: 1px solid var(--crud-borde);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.datos-negocio__aviso {
+  margin-top: 12px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .datos-negocio {
+    grid-template-columns: 1fr;
+  }
+}

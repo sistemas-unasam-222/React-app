@@ -73,10 +73,17 @@ export async function registrarVenta({ idSerie, numero, idTurnoCaja, idCliente, 
   });
   const pago = data.resumenPago ?? data;
   return {
+    idVenta: data.idVenta,
     vuelto: Number(pago.vuelto ?? 0),
     total: Number(pago.total ?? 0),
     comprobante: data.comprobante?.comprobanteFormateado ?? '',
   };
+}
+
+// Venta completa tal como la devuelve el backend (para imprimir el ticket)
+export async function obtenerVentaCompleta(idVenta) {
+  const { data } = await api.get(`/ventas/${idVenta}`);
+  return data;
 }
 
 // Anula la venta: el backend devuelve el stock, la saca del arqueo y la

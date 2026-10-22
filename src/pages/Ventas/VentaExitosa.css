@@ -1,0 +1,148 @@
+/* Ventana flotante al terminar una venta (centrada, con el fondo atenuado) */
+.venta-ok__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.venta-ok {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+.venta-ok__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  background: var(--crud-verde-suave, #dcfce7);
+  border-bottom: 1px solid #bbf7d0;
+}
+
+.venta-ok__cabecera h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--crud-verde, #15803d);
+}
+
+.venta-ok__cabecera p {
+  margin: 2px 0 0;
+  color: var(--crud-texto-medio, #334155);
+  font-size: 14px;
+}
+
+.venta-ok__check {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--crud-verde, #15803d);
+  color: #fff;
+}
+
+.venta-ok__cuerpo {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 20px;
+  padding: 20px 22px 22px;
+}
+
+.venta-ok__vista {
+  display: flex;
+  justify-content: center;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.venta-ok__vista iframe {
+  /* el ticket mide 80 mm (~302 px): el marco lo muestra completo */
+  width: 310px;
+  height: 400px;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+}
+
+.venta-ok__cargando {
+  align-self: center;
+  color: var(--crud-texto-claro, #52607a);
+}
+
+.venta-ok__lado {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.venta-ok__vuelto {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fef9c3;
+  margin-bottom: 4px;
+}
+
+.venta-ok__vuelto span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #854d0e;
+}
+
+.venta-ok__vuelto strong {
+  font-size: 30px;
+  line-height: 1.1;
+  color: #713f12;
+}
+
+.venta-ok__boton {
+  width: 100%;
+  justify-content: space-between;
+  display: flex;
+  align-items: center;
+}
+
+.venta-ok__boton kbd {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.crud__btn--cancelar.venta-ok__boton kbd {
+  background: #e2e8f0;
+}
+
+.venta-ok__auto {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 13px;
+  color: var(--crud-texto-medio, #334155);
+  cursor: pointer;
+}
+
+/* En pantallas angostas se oculta la vista previa y quedan los botones */
+@media (max-width: 640px) {
+  .venta-ok__cuerpo {
+    grid-template-columns: 1fr;
+  }
+  .venta-ok__vista {
+    display: none;
+  }
+}

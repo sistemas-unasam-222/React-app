@@ -5,7 +5,6 @@ import { claseBadgeEstado } from '../../utils/badges.js';
 import {
   actualizarProducto,
   crearProducto,
-  eliminarProducto,
   listarProductosAdmin,
 } from '../../api/productos.js';
 import {
@@ -44,7 +43,9 @@ function validarProducto(f, editando) {
   return null;
 }
 
-// Gestión de productos conectada al backend (GET/POST/PATCH/DELETE /api/productos).
+// Gestión de productos conectada al backend (GET/POST/PATCH /api/productos).
+// No se eliminan productos: la base guarda el historial (ventas, compras,
+// kardex). Para retirar uno, se cambia su estado.
 function Productos() {
   const [categorias, setCategorias] = useState([]);
   const [estados, setEstados] = useState([]);
@@ -66,9 +67,7 @@ function Productos() {
       cargar={listarProductosAdmin}
       crear={crearProducto}
       actualizar={actualizarProducto}
-      eliminar={eliminarProducto}
       validar={validarProducto}
-      mensajeConfirmarEliminar="¿Eliminar este producto? Esta acción no se puede deshacer."
       campos={[
         { name: 'idproducto', label: 'Código', placeholder: 'Ej: P0000003', required: true, maxLength: 8, bloqueadoAlEditar: true },
         { name: 'nombre', label: 'Nombre', placeholder: 'Ej: Parlante JBL GO4', required: true, maxLength: 100 },

@@ -20,6 +20,7 @@ import Reportes from './pages/Reportes/Reportes.jsx';
 import Kardex from './pages/Kardex/Kardex.jsx';
 import ConsultaProductos from './pages/ConsultaProductos/ConsultaProductos.jsx';
 import Cajas from './pages/Cajas/Cajas.jsx';
+import DatosNegocio from './pages/DatosNegocio/DatosNegocio.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import RutaProtegida from './auth/RutaProtegida.jsx';
 import { DUENO, SOLO_DUENO } from './auth/permisos.js';
@@ -82,6 +83,9 @@ function App() {
         <Route path={RUTAS.usuarios} element={<RutaProtegida roles={SOLO_DUENO}><Usuarios /></RutaProtegida>} />
 
         <Route path={RUTAS.reportes} element={<RutaProtegida roles={SOLO_DUENO}><Reportes /></RutaProtegida>} />
+
+        {/* Configuración */}
+        <Route path={RUTAS.negocio} element={<RutaProtegida roles={SOLO_DUENO}><DatosNegocio /></RutaProtegida>} />
 
         {/* URLs anteriores: redirigen a las nuevas */}
         {Object.entries(RUTAS_ANTERIORES).map(([anterior, nueva]) => (

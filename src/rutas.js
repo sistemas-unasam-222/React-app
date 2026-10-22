@@ -32,6 +32,9 @@ export const RUTAS = {
 
   reportes: '/dashboard/reportes',
 
+  // Configuración
+  negocio: '/dashboard/configuracion/negocio',
+
   // Tienda pública
   catalogo: '/',
   login: '/admin/login',

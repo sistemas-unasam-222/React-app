@@ -12,7 +12,16 @@ import {
   IconTrash,
   IconUserCircle,
 } from '../../components/icons/icons.jsx';
-import { anularVenta, listarVentas, obtenerTurnoAbierto, registrarVenta } from '../../api/ventas.js';
+import {
+  anularVenta,
+  listarVentas,
+  obtenerTurnoAbierto,
+  obtenerVentaCompleta,
+  registrarVenta,
+} from '../../api/ventas.js';
+import { obtenerNegocio } from '../../api/negocio.js';
+import { imprimirTicket } from '../../utils/ticket.js';
+import VentaExitosa from './VentaExitosa.jsx';
 import { listarProductosParaVenta } from '../../api/productos.js';
 import {
   buscarClientePorDocumento,
@@ -614,6 +623,9 @@ function Ventas() {
 
   const [error, setError] = useState('');
   const [exito, setExito] = useState(null);
+  // Cambia en cada venta nueva para reiniciar el buscador de cliente (y su DNI)
+  const [claveCliente, setClaveCliente] = useState(0);
+  const [imprimiendo, setImprimiendo] = useState(null);
   const [guardando, setGuardando] = useState(false);
 
   const buscadorRef = useRef(null);
@@ -766,6 +778,36 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
     setCliente(null);
     setMontoRecibido('');
     setError('');
+    setClaveCliente((k) => k + 1); // limpia también el DNI escrito
+  }
+
+  // Ticket de 80 mm: se pide la venta completa al backend y los datos del negocio
+  async function imprimirVenta(idVenta) {
+    setImprimiendo(idVenta);
+    try {
+      const [venta, negocio] = await Promise.all([
+        obtenerVentaCompleta(idVenta),
+        obtenerNegocio().catch(() => null), // sin datos del negocio igual se imprime
+      ]);
+      imprimirTicket(venta, negocio);
+    } catch (e) {
+      setError(mensajeDeError(e, 'No se pudo preparar el ticket.'));
+    } finally {
+      setImprimiendo(null);
+    }
+  }
+
+  // Después de una venta: la siguiente empieza limpia...
+  function empezarNuevaVenta() {
+    setExito(null);
+    buscadorRef.current?.focus();
+  }
+
+  // ...o con el mismo cliente, para una segunda compra seguida
+  function otraVentaMismoCliente() {
+    if (exito?.clienteSeleccionado) setCliente(exito.clienteSeleccionado);
+    setExito(null);
+    buscadorRef.current?.focus();
   }
 
   async function procesar() {
@@ -782,6 +824,8 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
         carrito: canasta,
       });
       setExito({
+        idVenta: resultado.idVenta,
+        clienteSeleccionado: cliente,
         total: resultado.total || total,
         vuelto: resultado.vuelto,
         cliente: cliente.numeroDoc === DOC_CLIENTE_VARIOS ? 'Cliente varios' : nombreCliente(cliente),
@@ -810,21 +854,9 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
         </div>
       )}
 
+      {/* Ventana flotante al terminar la venta: imprimir, nueva venta o mismo cliente */}
       {exito && (
-        <div className="pos-exito">
-          <span className="pos-check">
-            <IconCheck size={16} />
-          </span>
-          <div>
-            <strong>Venta registrada · {exito.comprobante}</strong>
-            <small>
-              {exito.cliente} · Total {formatearSoles(exito.total)} · Vuelto {formatearSoles(exito.vuelto)}
-            </small>
-          </div>
-          <button type="button" className="pos-enlace" onClick={() => setExito(null)}>
-            Cerrar
-          </button>
-        </div>
+        <VentaExitosa exito={exito} onNuevaVenta={empezarNuevaVenta} onMismoCliente={otraVentaMismoCliente} />
       )}
 
       <div className="pos-grid">
@@ -886,6 +918,7 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
                 Cliente {esFactura && <em>· RUC obligatorio para factura</em>}
               </span>
               <SelectorCliente
+                key={claveCliente}
                 esFactura={esFactura}
                 clientes={clientes}
                 cliente={cliente}
@@ -1079,19 +1112,20 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
                 <th>Comprobante</th>
                 <th>Método</th>
                 <th>Total</th>
+                <th>Ticket</th>
                 <th>Estado</th>
               </tr>
             </thead>
             <tbody>
               {cargandoHistorial ? (
                 <tr>
-                  <td colSpan={7} className="pos-tabla__vacio">
+                  <td colSpan={8} className="pos-tabla__vacio">
                     Cargando…
                   </td>
                 </tr>
               ) : historial.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="pos-tabla__vacio">
+                  <td colSpan={8} className="pos-tabla__vacio">
                     Todavía no se registró ninguna venta.
                   </td>
                 </tr>
@@ -1108,6 +1142,16 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
                     <td>{venta.comprobante}</td>
                     <td>{venta.metodoPago}</td>
                     <td className="pos-tabla__total">{formatearSoles(venta.total)}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="pos-enlace pos-enlace--tabla"
+                        onClick={() => imprimirVenta(venta.codigo)}
+                        disabled={imprimiendo === venta.codigo}
+                      >
+                        {imprimiendo === venta.codigo ? 'Preparando…' : 'Imprimir'}
+                      </button>
+                    </td>
                     <td>
                       {venta.anulada ? (
                         <span
