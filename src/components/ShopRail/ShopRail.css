@@ -81,9 +81,26 @@
   color: var(--shop-ink);
 }
 
-@media (max-width: 560px) {
+/* En celular el riel pasa a ser una barra inferior fija (Inicio, Buscar,
+   Carrito) y deja todo el ancho para los productos. */
+@media (max-width: 700px) {
   .shop__rail {
-    width: 56px;
-    min-width: 56px;
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    width: auto;
+    min-width: 0;
+    height: 60px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 6px 12px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+  }
+
+  .shop {
+    padding-bottom: 60px;
   }
 }

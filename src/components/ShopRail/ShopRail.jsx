@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { IconHome, IconSearch, IconCart } from '../icons/icons.jsx';
 import { contarItems, leerCarrito } from '../../utils/carrito.js';
 import './ShopRail.css';
@@ -10,9 +10,20 @@ import './ShopRail.css';
 function ShopRail() {
   const { pathname } = useLocation();
 
-  // "Buscar" todavía no lleva a ningún lado (no hay resultados reales aún),
-  // así que su resaltado es solo local — el resto se resalta según la ruta.
+  const navigate = useNavigate();
+  // "Buscar" lleva el cursor al buscador de la barra superior de la tienda
+  // (si se está en otra página, primero vuelve a la tienda).
   const [buscarActivo, setBuscarActivo] = useState(false);
+
+  function irAlBuscador() {
+    setBuscarActivo(true);
+    const enfocar = () => document.getElementById('shop-buscador')?.focus();
+    if (pathname === '/') enfocar();
+    else {
+      navigate('/');
+      setTimeout(enfocar, 150);
+    }
+  }
 
   const [cantidadCarrito, setCantidadCarrito] = useState(() => contarItems(leerCarrito()));
 
@@ -36,7 +47,7 @@ function ShopRail() {
       <button
         type="button"
         className={`shop__rail-icon ${buscarActivo ? 'shop__rail-icon--active' : ''}`}
-        onClick={() => setBuscarActivo(true)}
+        onClick={irAlBuscador}
         title="Buscar"
       >
         <IconSearch size={22} />

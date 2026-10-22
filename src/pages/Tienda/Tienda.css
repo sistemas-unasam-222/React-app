@@ -1,8 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
-/* Paleta y tokens adaptados de la guía de estilo "Shop" de referencia.
-   GT Standard (de pago) se reemplaza por Inter, que tiene una geometría
-   muy parecida. */
+/* Paleta y tokens de la tienda (estilo "Shop": violeta, tarjetas
+   redondeadas, Inter). */
 .shop {
   --shop-canvas: #f2f4f5;
   --shop-white: #ffffff;
@@ -10,7 +9,9 @@
   --shop-border: #ebebeb;
   --shop-muted: #787574;
   --shop-violet: #5433eb;
+  --shop-violet-dark: #4020c2;
   --shop-violet-shadow: rgba(69, 36, 219, 0.34);
+  --shop-top-alto: 112px;
 
   display: flex;
   min-height: 100vh;
@@ -19,41 +20,331 @@
   color: var(--shop-ink);
 }
 
-/* La barra lateral (.shop__rail y afines) vive en
-   src/components/ShopRail/ShopRail.css — se comparte entre Tienda y
-   Carrito para que no "desaparezca" al cambiar de página. */
+/* La barra lateral (.shop__rail) vive en src/components/ShopRail/ShopRail.css */
+
+.shop__cuerpo {
+  flex: 1;
+  min-width: 0;
+}
 
 .shop__main {
-  flex: 1;
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: 20px 24px 80px;
 }
 
-/* Hero: tarjetas flotantes + buscador + categorías */
-.shop__hero {
+/* =====================================================================
+   Barra superior fija: logo, buscador con categoría y carrito
+   ===================================================================== */
+.shop-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #1c1640;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.shop-top__barra {
+  max-width: 1320px;
+  margin: 0 auto;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  padding-bottom: 64px;
+  gap: 20px;
+  padding: 10px 24px;
 }
 
+.shop-top__logo {
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.shop-top__logo span {
+  color: #a593ff;
+}
+
+.shop-top__buscar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  background: var(--shop-white);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px transparent;
+  transition: box-shadow 0.15s;
+}
+
+.shop-top__buscar:focus-within {
+  box-shadow: 0 0 0 3px #a593ff;
+}
+
+.shop-top__buscar select {
+  border: none;
+  border-right: 1px solid var(--shop-border);
+  background: #f3f1fb;
+  border-radius: 12px 0 0 12px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--shop-ink);
+  cursor: pointer;
+  max-width: 150px;
+}
+
+.shop-top__campo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--shop-muted);
+}
+
+.shop-top__campo input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--shop-ink);
+}
+
+.shop-top__buscar > button[type="submit"] {
+  width: 52px;
+  border: none;
+  border-radius: 0 12px 12px 0;
+  background: var(--shop-violet);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.shop-top__buscar > button[type="submit"]:hover {
+  background: var(--shop-violet-dark);
+}
+
+/* Sugerencias con foto y precio */
+.shop-top__sugerencias {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--shop-white);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  color: var(--shop-ink);
+}
+
+.shop-top__sugerencias button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shop-top__sugerencias button:hover {
+  background: #f3f1fb;
+}
+
+.shop-top__sug-img {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--shop-canvas);
+  overflow: hidden;
+}
+
+.shop-top__sug-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shop-top__sug-nombre {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.shop-top__sug-precio {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--shop-violet);
+}
+
+.shop-top__sug-todos button {
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--shop-violet);
+}
+
+.shop-top__carrito {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.shop-top__carrito:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.shop-top__badge {
+  position: absolute;
+  top: 0;
+  left: 22px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: #e8663c;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Fila de categorías (segunda línea de la barra) */
+.shop-top__categorias {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 0 24px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.shop-top__categorias::-webkit-scrollbar {
+  display: none;
+}
+
+.shop-top__cat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #e9e6ff;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.shop-top__cat:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.shop-top__cat--activa {
+  background: var(--shop-violet);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   Franja de bienvenida (texto a la izquierda, destacados a la derecha)
+   ===================================================================== */
+.shop-franja {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 28px;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #ffffff 0%, #efeaff 100%);
+  box-shadow: rgba(0, 0, 0, 0.06) 0px 4px 14px;
+  overflow: hidden;
+}
+
+.shop-franja__texto h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.15;
+}
+
+.shop-franja__texto h1 span {
+  color: var(--shop-violet);
+}
+
+.shop-franja__texto p {
+  margin: 0 0 14px;
+  color: var(--shop-muted);
+  font-size: 15px;
+}
+
+.shop-franja__cta {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: var(--shop-violet);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 4px 18px var(--shop-violet-shadow);
+}
+
+.shop-franja__cta:hover {
+  background: var(--shop-violet-dark);
+}
+
+/* Tarjetas flotantes de destacados (más pequeñas que antes) */
 .shop__hero-cards {
   display: flex;
   justify-content: center;
-  gap: 16px;
-  margin-bottom: 12px;
+  gap: 14px;
+  padding: 14px 6px;
 }
 
 .shop__hero-card {
   --base-y: 0px;
   --base-rot: 0deg;
-  width: 150px;
+  width: 128px;
   background: var(--shop-white);
-  border-radius: 28px;
+  border-radius: 24px;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
-  padding: 8px;
+  padding: 7px;
   text-align: left;
   cursor: pointer;
   transform-origin: center bottom;
@@ -66,24 +357,19 @@
   outline-offset: 3px;
 }
 
-/* Cada tarjeta flota alrededor de su propia posición e inclinación base,
-   con un pequeño desfase de tiempo entre ellas para que no se muevan
-   todas a la vez — le da vida a la vitrina sin marear. */
 .shop__hero-card--0 {
-  --base-y: 10px;
+  --base-y: 8px;
   --base-rot: -3deg;
-  animation-delay: 0s;
 }
 
 .shop__hero-card--1 {
-  --base-y: -14px;
-  --base-rot: 0deg;
+  --base-y: -8px;
   z-index: 1;
   animation-delay: 0.35s;
 }
 
 .shop__hero-card--2 {
-  --base-y: 10px;
+  --base-y: 8px;
   --base-rot: 3deg;
   animation-delay: 0.7s;
 }
@@ -93,17 +379,24 @@
     transform: translateY(var(--base-y)) rotate(var(--base-rot));
   }
   50% {
-    transform: translateY(calc(var(--base-y) - 12px)) rotate(calc(var(--base-rot) * -1));
+    transform: translateY(calc(var(--base-y) - 10px)) rotate(calc(var(--base-rot) * -1));
   }
 }
 
-/* Al pasar el mouse, se frena la flotación y la tarjeta "salta" hacia
-   adelante — refuerza que es interactiva, no solo decorativa. */
 .shop__hero-card:hover {
   animation-play-state: paused;
   transform: translateY(calc(var(--base-y) - 6px)) rotate(0deg) scale(1.08);
   box-shadow: rgba(0, 0, 0, 0.18) 0px 14px 24px -6px, rgba(0, 0, 0, 0.1) 0px 4px 8px -2px;
   z-index: 2;
+}
+
+.shop__hero-card .shop-card__nombre {
+  font-size: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -113,110 +406,92 @@
   }
 }
 
-.shop__wordmark {
-  font-size: 40px;
-  font-weight: 600;
-  letter-spacing: -1.5px;
-  margin: 8px 0 24px;
+/* =====================================================================
+   Bloques por categoría (acceso rápido, estilo Amazon)
+   ===================================================================== */
+.shop-bloques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
 }
 
-.shop__wordmark span {
-  color: var(--shop-violet);
-}
-
-.shop__search {
-  width: 100%;
-  max-width: 520px;
+.shop-bloque {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid transparent;
+  border-radius: 22px;
   background: var(--shop-white);
-  border: 1px solid rgba(5, 41, 77, 0.1);
-  border-radius: 9999px;
-  padding: 4px 4px 4px 20px;
-  margin-bottom: 20px;
-}
-
-.shop__search input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: none;
+  box-shadow: rgba(0, 0, 0, 0.06) 0px 2px 10px;
   font-family: inherit;
-  font-size: 16px;
-  letter-spacing: -0.031em;
-  color: var(--shop-ink);
-}
-
-.shop__search input::placeholder {
-  color: var(--shop-muted);
-}
-
-.shop__search button {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  border: none;
-  border-radius: 50%;
-  background: var(--shop-violet);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 24px var(--shop-violet-shadow);
-}
-
-.shop__categorias {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.shop__pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--shop-white);
-  border: 1px solid var(--shop-border);
-  border-radius: 9999px;
-  padding: 6px 16px 6px 6px;
-  font-size: 14px;
-  font-family: inherit;
-  font-weight: 500;
-  letter-spacing: -0.017em;
-  color: var(--shop-ink);
-  box-shadow: rgba(0, 0, 0, 0.06) 0px 2px 8px 0px;
+  text-align: left;
   cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
 
-.shop__pill:hover {
-  transform: translateY(-1px);
-  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px 0px;
+.shop-bloque:hover {
+  transform: translateY(-2px);
+  border-color: rgba(84, 51, 235, 0.35);
+  box-shadow: rgba(0, 0, 0, 0.12) 0px 8px 20px;
 }
 
-.shop__pill--activa {
-  border-color: currentColor;
-  font-weight: 600;
+.shop-bloque__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
 }
 
-.shop__pill-icono {
-  width: 28px;
-  height: 28px;
+.shop-bloque__icono {
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: currentColor;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s, color 0.15s;
-}
-
-.shop__pill-icono svg {
   color: #fff;
 }
 
-/* Barra de estado del filtro (búsqueda y/o categoría activa) */
+.shop-bloque__mini {
+  display: grid;
+  /* 4 miniaturas en una fila: bloques bajos, los productos aparecen antes */
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.shop-bloque__mini span {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.shop-bloque__mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.shop-bloque__ver {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--shop-violet);
+}
+
+/* =====================================================================
+   Barra de filtro, secciones y cuadrícula de productos
+   ===================================================================== */
 .shop__filtro-info {
   display: flex;
   align-items: center;
@@ -225,8 +500,7 @@
   background: var(--shop-white);
   border: 1px solid var(--shop-border);
   border-radius: 9999px;
-  padding: 10px 10px 10px 20px;
-  margin-top: 32px;
+  padding: 8px 8px 8px 20px;
   font-size: 13.5px;
   color: var(--shop-muted);
 }
@@ -263,53 +537,77 @@
   text-align: center;
 }
 
-/* Secciones de producto */
+/* Las secciones quedan debajo de la barra fija al llegar con scroll */
+#shop-catalogo,
+.shop-card {
+  scroll-margin-top: calc(var(--shop-top-alto) + 16px);
+}
+
 .shop-section {
-  margin-top: 64px;
+  margin-top: 32px;
 }
 
 .shop-section__header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 .shop-section__header h2 {
   font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -1px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
   margin: 0;
 }
 
+.shop-section__ver-todo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--shop-violet);
+  cursor: pointer;
+}
+
+/* Cuadrícula densa: 5-6 productos por fila en escritorio */
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.shop-grid--resultados {
+  margin-top: 16px;
 }
 
 .shop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   background: var(--shop-white);
-  border-radius: 28px;
+  border-radius: 22px;
   box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
   padding: 8px;
-  cursor: pointer;
   transform-style: preserve-3d;
   will-change: transform;
   transition: transform 0.12s ease-out, box-shadow 0.2s ease;
 }
 
-/* Tarjeta "activada" con un click: se agranda un poco y queda por encima de
-   las vecinas para que el tilt 3D no se tape con las tarjetas de al lado. */
 .shop-card--activa {
-  position: relative;
   z-index: 5;
   box-shadow: rgba(0, 0, 0, 0.22) 0px 16px 30px -8px, rgba(0, 0, 0, 0.12) 0px 4px 10px -2px;
 }
 
 .shop-card__image {
+  position: relative;
   aspect-ratio: 1 / 1;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--shop-canvas);
   display: flex;
   align-items: center;
@@ -326,54 +624,29 @@
 }
 
 .shop-card__nombre {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.2px;
-  margin: 12px 4px 2px;
+  margin: 10px 4px 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
 }
 
+/* Precio destacado (antes era gris y pequeño) */
 .shop-card__precio {
-  font-size: 12px;
-  color: var(--shop-muted);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--shop-ink);
   margin: 0 4px 6px;
 }
 
-.shop-card--agotado {
-  opacity: 0.55;
-}
-
-/* Resaltado momentáneo al llegar desde el buscador (Enter / flecha) */
-.shop-card--resaltada {
-  animation: shop-card-resaltado 1.6s ease-out;
-}
-
-@keyframes shop-card-resaltado {
-  0% {
-    box-shadow: 0 0 0 0 rgba(84, 51, 235, 0.55), rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(84, 51, 235, 0), rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
-  }
-  100% {
-    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
-  }
-}
-
-.shop-card__badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: #1c2536;
-  color: #fff;
-  font-size: 10px;
+.shop__hero-card .shop-card__precio {
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  padding: 4px 10px;
-  border-radius: 9999px;
-}
-
-.shop-card__image {
-  position: relative;
+  color: var(--shop-muted);
 }
 
 .shop-card__pie {
@@ -381,7 +654,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin: 0 4px 6px;
+  margin: 0 4px 8px;
 }
 
 .shop-card__pie .shop-card__precio {
@@ -398,64 +671,102 @@
   white-space: nowrap;
 }
 
-.shop-card__agregar {
+.shop-card--agotado .shop-card__image,
+.shop-card--agotado .shop-card__nombre,
+.shop-card--agotado .shop-card__pie {
+  opacity: 0.55;
+}
+
+.shop-card__badge {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: var(--shop-violet);
+  top: 8px;
+  left: 8px;
+  background: #1c2536;
   color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.shop-card__badge--pocas {
+  background: #e8663c;
+}
+
+/* Botón "Agregar" siempre visible al pie de la tarjeta */
+.shop-card__agregar {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--shop-violet);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: 0 4px 12px var(--shop-violet-shadow);
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.15s, transform 0.15s, background 0.15s;
-}
-
-.shop-card:hover .shop-card__agregar,
-.shop-card__agregar:focus-visible {
-  opacity: 1;
-  transform: scale(1);
+  transition: background 0.15s, transform 0.1s;
 }
 
 .shop-card__agregar:hover {
-  background: #4020c2;
+  background: var(--shop-violet-dark);
 }
 
 .shop-card__agregar:active {
-  transform: scale(0.9);
+  transform: scale(0.96);
 }
 
-@media (hover: none) {
-  /* En pantallas táctiles no hay :hover, así que el botón queda siempre visible */
-  .shop-card__agregar {
-    opacity: 1;
-    transform: none;
+.shop-card__agregar:disabled {
+  background: #cbd5e1;
+  color: #475569;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Resaltado momentáneo al llegar desde el buscador o un destacado */
+.shop-card--resaltada {
+  animation: shop-card-resaltado 1.6s ease-out;
+}
+
+@keyframes shop-card-resaltado {
+  0% {
+    box-shadow: 0 0 0 0 rgba(84, 51, 235, 0.55), rgba(0, 0, 0, 0.1) 0px 4px 6px -1px;
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(84, 51, 235, 0), rgba(0, 0, 0, 0.1) 0px 4px 6px -1px;
+  }
+  100% {
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px;
   }
 }
 
-@media (max-width: 900px) {
-  .shop-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .shop__hero-cards {
-    display: none;
-  }
-
-  .shop__wordmark {
-    font-size: 30px;
-  }
+/* Mensajes de carga / error / vacío del catálogo */
+.shop__estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 20px;
+  color: var(--shop-muted);
+  text-align: center;
+  font-size: 14px;
 }
 
-/* Botón flotante de WhatsApp: fijo en la esquina inferior derecha,
-   siempre visible mientras se hace scroll por la tienda. */
+.shop__estado p {
+  margin: 0;
+}
+
+.shop__estado--error {
+  color: #b3542c;
+}
+
+/* Botón flotante de WhatsApp */
 .shop__whatsapp {
   position: fixed;
   right: 24px;
@@ -487,10 +798,101 @@
   outline-offset: 3px;
 }
 
+/* =====================================================================
+   Tablet y celular
+   ===================================================================== */
 @media (max-width: 900px) {
+  .shop-franja {
+    grid-template-columns: 1fr;
+  }
+
+  .shop__hero-cards {
+    display: none;
+  }
+
+  .shop-top__carrito span:not(.shop-top__badge) {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .shop {
+    --shop-top-alto: 150px;
+  }
+
+  /* Logo y carrito arriba, buscador a lo ancho debajo */
+  .shop-top__barra {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 8px 12px;
+  }
+
+  .shop-top__logo {
+    font-size: 19px;
+  }
+
+  .shop-top__carrito {
+    margin-left: auto;
+  }
+
+  .shop-top__buscar {
+    order: 3;
+    flex-basis: 100%;
+    height: 42px;
+  }
+
+  .shop-top__buscar select {
+    display: none;
+  }
+
+  .shop-top__campo {
+    border-radius: 12px 0 0 12px;
+  }
+
+  .shop-top__categorias {
+    padding: 0 12px 8px;
+  }
+
+  .shop__main {
+    padding: 14px 12px 96px;
+  }
+
+  .shop-franja {
+    padding: 16px 18px;
+    border-radius: 22px;
+  }
+
+  .shop-franja__texto h1 {
+    font-size: 22px;
+  }
+
+  /* En celular la franja es más baja: solo título y botón */
+  .shop-franja__texto p {
+    display: none;
+  }
+
+  .shop-franja__texto h1 {
+    margin-bottom: 10px;
+  }
+
+  .shop-bloques {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .shop-bloque {
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
   .shop__whatsapp {
-    right: 16px;
-    bottom: 16px;
+    right: 14px;
+    bottom: 76px;
     width: 50px;
     height: 50px;
   }
@@ -501,83 +903,160 @@
   }
 }
 
-
-/* ---- Modo búsqueda ----
-   Cuando hay texto en el buscador o una categoría activa, las tarjetas
-   flotantes y el título "MS Cristian." se pliegan (animado) para que el
-   buscador suba y los resultados queden a la vista. Se usa el truco de
-   grid-template-rows 1fr -> 0fr para animar la altura sin conocerla. */
-.shop__main {
-  transition: padding-top 0.4s ease;
+/* =====================================================================
+   Color (misma paleta que el Inicio del panel: índigo -> violeta -> rosa,
+   con toques de celeste). El color va en acentos, no en fondos grandes,
+   para que se vea vivo y profesional a la vez.
+   ===================================================================== */
+.shop {
+  --shop-grad-principal: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%);
+  --shop-grad-texto: linear-gradient(90deg, #4f46e5, #9333ea 60%, #db2777);
 }
 
-.shop__hero {
-  transition: padding-bottom 0.4s ease;
+/* Barra superior: índigo profundo con una línea de color debajo */
+.shop-top {
+  background: linear-gradient(100deg, #1e1b4b 0%, #312e81 55%, #4c1d95 100%);
 }
 
-.shop__hero-intro {
-  width: 100%;
-  display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transition: grid-template-rows 0.4s ease, opacity 0.3s ease, visibility 0s linear 0s;
+.shop-top::after {
+  content: "";
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899, #0ea5e9);
 }
 
-.shop__hero-intro-contenido {
-  min-height: 0;
+.shop-top__buscar > button[type="submit"] {
+  background: var(--shop-grad-principal);
 }
 
-.shop__main--buscando {
-  padding-top: 24px;
+.shop-top__buscar > button[type="submit"]:hover {
+  filter: brightness(1.08);
 }
 
-.shop__main--buscando .shop__hero {
-  padding-bottom: 8px;
+.shop-top__cat--activa {
+  background: var(--shop-grad-principal);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.45);
 }
 
-.shop__main--buscando .shop__hero-intro {
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  transition: grid-template-rows 0.4s ease, opacity 0.2s ease, visibility 0s linear 0.4s;
+/* Franja: el mismo fondo del Inicio + título con degradado */
+.shop-franja {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden; /* las manchas animadas no deben ensanchar la página en móvil */
+  border: 1px solid #e0e7ff;
+  background:
+    radial-gradient(circle at 92% 20%, rgba(244, 63, 94, 0.14), transparent 40%),
+    radial-gradient(circle at 70% 120%, rgba(14, 165, 233, 0.16), transparent 45%),
+    linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #fdf2f8 100%);
 }
 
-.shop__main--buscando .shop__hero-intro-contenido {
-  overflow: hidden;
+.shop-franja__texto h1 span {
+  background: var(--shop-grad-texto);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.shop__main--buscando .shop__filtro-info {
-  margin-top: 16px;
+.shop-franja__cta {
+  background: var(--shop-grad-principal);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.shop__main--buscando .shop-section {
-  margin-top: 32px;
+.shop-franja__cta:hover {
+  background: var(--shop-grad-principal);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px var(--shop-violet-shadow);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .shop__main,
-  .shop__hero,
-  .shop__hero-intro {
-    transition: none;
+/* Manchas de color que se mueven muy despacio detrás de la franja */
+.shop-franja__mancha {
+  position: absolute;
+  z-index: -1;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.45;
+  animation: shop-mancha 12s ease-in-out infinite alternate;
+}
+
+.shop-franja__mancha--a {
+  top: -90px;
+  left: 30%;
+  background: #a78bfa;
+}
+
+.shop-franja__mancha--b {
+  bottom: -110px;
+  right: 18%;
+  background: #f9a8d4;
+  animation-delay: -6s;
+}
+
+@keyframes shop-mancha {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(40px, 20px) scale(1.15);
   }
 }
 
-/* Mensajes de carga / error / vacío del catálogo (datos del backend) */
-.shop__estado {
+/* Bloques por categoría: borde superior y sombra del color de la categoría
+   (como las tarjetas de "Acciones rápidas" del panel) */
+.shop-bloque {
+  border-top: 3px solid var(--cat-color, var(--shop-violet));
+}
+
+.shop-bloque:hover {
+  border-color: transparent;
+  border-top-color: var(--cat-color, var(--shop-violet));
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--cat-color, var(--shop-violet)) 24%, transparent);
+}
+
+.shop-bloque__ver {
+  color: var(--cat-color, var(--shop-violet));
+}
+
+/* Títulos de sección con una marca del color de su categoría */
+.shop-section__header h2 {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 48px 20px;
-  color: var(--shop-muted);
-  text-align: center;
-  font-size: 14px;
+  gap: 10px;
 }
 
-.shop__estado p {
-  margin: 0;
+.shop-section__header h2::before {
+  content: "";
+  width: 6px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--cat-color, var(--shop-violet));
 }
 
-.shop__estado--error {
-  color: #b3542c;
+.shop-section__ver-todo {
+  color: var(--cat-color, var(--shop-violet));
+}
+
+/* Tarjeta: al pasar el mouse, un brillo del color violeta */
+.shop-card:hover {
+  box-shadow: 0 14px 28px -10px rgba(99, 102, 241, 0.45), rgba(0, 0, 0, 0.08) 0px 2px 6px;
+}
+
+.shop-card__agregar {
+  background: var(--shop-grad-principal);
+}
+
+.shop-card__agregar:hover {
+  background: var(--shop-grad-principal);
+  filter: brightness(1.08);
+}
+
+.shop-card__badge--pocas {
+  background: linear-gradient(90deg, #f97316, #ec4899);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-franja__mancha {
+    animation: none;
+  }
 }
