@@ -212,19 +212,24 @@ function Tienda() {
   const secciones = agruparPorCategoria(productos, categorias);
   const sugerencias = busqueda.trim() ? productosFiltrados.slice(0, MAX_SUGERENCIAS) : [];
 
-  function subirAlCatalogo() {
-    document.getElementById('shop-catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Al cambiar de categoría la página cambia de alto (con filtro se ocultan
+  // la franja y los bloques), así que se sube al inicio recién después de
+  // redibujar: con una categoría queda su cabecera arriba; con "Todo", el
+  // comienzo de la tienda.
+  function subirAlInicio() {
+    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }
 
   function elegirCategoria(nombre) {
     setCategoriaActiva(nombre);
     setMostrarSugerencias(false);
-    subirAlCatalogo();
+    subirAlInicio();
   }
 
   function limpiarFiltros() {
     setBusqueda('');
     setCategoriaActiva(null);
+    subirAlInicio();
   }
 
   // Va directo a la tarjeta de un producto: scroll hasta ella y un
@@ -244,7 +249,7 @@ function Tienda() {
   function manejarBuscar(event) {
     event.preventDefault();
     setMostrarSugerencias(false);
-    subirAlCatalogo();
+    subirAlInicio();
   }
 
   const linkWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent('Hola, quiero más información')}`;
@@ -264,7 +269,7 @@ function Tienda() {
             <form className="shop-top__buscar" onSubmit={manejarBuscar} role="search">
               <select
                 value={categoriaActiva ?? ''}
-                onChange={(e) => setCategoriaActiva(e.target.value || null)}
+                onChange={(e) => elegirCategoria(e.target.value || null)}
                 aria-label="Categoría"
               >
                 <option value="">Todas</option>
