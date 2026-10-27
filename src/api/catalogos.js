@@ -33,9 +33,16 @@ export async function listarMetodosPago() {
   return data.map((m) => ({ value: String(m.idMetodoPago), label: m.metodoPago }));
 }
 
+// "BOLETA_SIMPLE" -> "Boleta simple" (los nombres ya legibles quedan igual)
+function nombreLegible(texto) {
+  if (!texto.includes('_') && texto !== texto.toUpperCase()) return texto;
+  const limpio = texto.replace(/_/g, ' ').toLowerCase();
+  return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+}
+
 export async function listarTiposComprobante() {
   const { data } = await api.get('/tipo-comprobante');
-  return data.map((t) => ({ value: String(t.idTipoComprobante), label: t.tipoComprobante }));
+  return data.map((t) => ({ value: String(t.idTipoComprobante), label: nombreLegible(t.tipoComprobante) }));
 }
 
 // Series de comprobante (B001, F001, ...). Cada una pertenece a un tipo de

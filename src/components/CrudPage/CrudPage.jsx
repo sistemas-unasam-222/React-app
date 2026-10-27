@@ -92,6 +92,8 @@ function CrudPage({
   actualizar,
   eliminar,
   mensajeConfirmarEliminar = '¿Eliminar este registro?',
+  // Botones propios de una página junto a "Nuevo". Recibe { datos, recargar }.
+  accionesExtra,
 }) {
   const conBackend = typeof cargar === 'function';
   // En modo backend, Editar/Eliminar solo aparecen si la API los ofrece
@@ -270,6 +272,7 @@ function CrudPage({
             />
           </div>
           <span className="crud__contador">{datosFiltrados.length} registro(s)</span>
+          {accionesExtra?.({ datos, recargar })}
           {puedeCrear && !soloLectura && (
             <button type="button" className="crud__btn crud__btn--nuevo" onClick={manejarNuevo}>
               Nuevo

@@ -3,6 +3,7 @@ import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconBox, IconCheck, IconAlertTriangle, IconCash } from '../../components/icons/icons.jsx';
 import { claseBadgeEstado } from '../../utils/badges.js';
 import FotoProducto from './FotoProducto.jsx';
+import SubidaMasiva from './SubidaMasiva.jsx';
 import {
   actualizarProducto,
   crearProducto,
@@ -69,6 +70,7 @@ function Productos() {
       crear={crearProducto}
       actualizar={actualizarProducto}
       validar={validarProducto}
+      accionesExtra={({ datos, recargar }) => <SubidaMasiva productos={datos} alTerminar={recargar} />}
       campos={[
         { name: 'idproducto', label: 'Código', placeholder: 'Ej: P0000003', required: true, maxLength: 8, bloqueadoAlEditar: true },
         { name: 'nombre', label: 'Nombre', placeholder: 'Ej: Parlante JBL GO4', required: true, maxLength: 100 },

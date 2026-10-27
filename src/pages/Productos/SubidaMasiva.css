@@ -1,0 +1,151 @@
+.subida-masiva__abrir {
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
+.subida-masiva__abrir:hover {
+  background: #e0e7ff;
+}
+
+/* Ventana flotante centrada, con el fondo atenuado */
+.subida-masiva__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.subida-masiva {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: calc(100vh - 32px);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+}
+
+.subida-masiva__cabecera {
+  padding: 18px 22px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.subida-masiva__cabecera h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.subida-masiva__cabecera p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #475569;
+}
+
+.subida-masiva__progreso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 22px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.subida-masiva__barra {
+  height: 8px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.subida-masiva__barra span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  transition: width 0.3s;
+}
+
+.subida-masiva__lista {
+  flex: 1;
+  overflow: auto;
+  padding: 0 22px;
+}
+
+.subida-masiva__lista table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+/* La ventana vive dentro de la página Productos: se anulan los estilos de
+   la tabla principal (una línea por celda y cabecera azul) */
+.subida-masiva .subida-masiva__lista th,
+.subida-masiva .subida-masiva__lista td {
+  white-space: normal;
+}
+
+.subida-masiva .subida-masiva__lista th {
+  position: sticky;
+  top: 0;
+  padding: 10px 8px;
+  background: #fff;
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.subida-masiva__lista td {
+  padding: 8px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: top;
+}
+
+.subida-masiva__archivo {
+  word-break: break-all;
+  color: #334155;
+}
+
+.subida-masiva__fila--ok td:last-child {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.subida-masiva__fila--mal td:last-child {
+  color: #b91c1c;
+}
+
+.subida-masiva__fila--omitida {
+  opacity: 0.55;
+}
+
+.subida-masiva__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.subida-masiva__opcion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.subida-masiva__botones {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}

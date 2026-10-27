@@ -50,6 +50,10 @@ import './Ventas.css';
 // Cliente genérico para boletas sin DNI. Debe existir en la base de datos
 // (se registra una vez desde Clientes con este DNI).
 const DOC_CLIENTE_VARIOS = '00000000';
+
+// Regla de negocio: la boleta simple siempre es a "Cliente varios"; la
+// boleta pide DNI y la factura RUC (el backend también lo valida).
+const esBoletaSimple = (etiqueta) => /boleta[\s_-]*simple/i.test(etiqueta ?? '');
 const MAX_RESULTADOS = 8;
 
 function formatearSoles(valor) {
@@ -423,7 +427,7 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
 // ---------------------------------------------------------------------------
 // Selección / validación del cliente por documento
 // ---------------------------------------------------------------------------
-function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecargarClientes }) {
+function SelectorCliente({ esFactura, soloClienteVarios, clientes, cliente, onSeleccionar, onRecargarClientes }) {
   const [documento, setDocumento] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [registrando, setRegistrando] = useState(false);
@@ -432,22 +436,32 @@ function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecarg
   const largoEsperado = esFactura ? 11 : 8;
   const clienteVarios = clientes.find((c) => c.numeroDoc === DOC_CLIENTE_VARIOS);
 
-  // Al cambiar Boleta ↔ Factura se quita el cliente si ya no corresponde
+  // Al cambiar de comprobante: la boleta simple pone "Cliente varios" sola;
+  // en boleta o factura se quita el cliente si ya no corresponde (incluido
+  // "Cliente varios", para no emitir por error una boleta sin DNI).
   useEffect(() => {
-    if (cliente && cliente.numeroDoc.length !== largoEsperado) {
+    setRegistrando(false);
+    if (soloClienteVarios) {
+      if (cliente?.numeroDoc !== DOC_CLIENTE_VARIOS) usarClienteVarios();
+      return;
+    }
+    if (cliente && (cliente.numeroDoc === DOC_CLIENTE_VARIOS || cliente.numeroDoc.length !== largoEsperado)) {
       onSeleccionar(null);
       setDocumento('');
       setMensaje(esFactura ? 'Para factura se necesita un cliente con RUC.' : 'Para boleta se necesita un cliente con DNI.');
     }
-    setRegistrando(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [esFactura]);
+  }, [esFactura, soloClienteVarios]);
 
   async function buscar(docForzado) {
     const doc = (typeof docForzado === 'string' ? docForzado : documento).trim();
     setRegistrando(false);
     if (!new RegExp(`^\\d{${largoEsperado}}$`).test(doc)) {
       setMensaje(esFactura ? 'Ingresa un RUC de 11 dígitos.' : 'Ingresa un DNI de 8 dígitos.');
+      return;
+    }
+    if (doc === DOC_CLIENTE_VARIOS) {
+      setMensaje('Para vender sin DNI elige Boleta simple.');
       return;
     }
     setMensaje('');
@@ -485,9 +499,9 @@ function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecarg
     onRecargarClientes(); // en segundo plano, para las próximas búsquedas
   }
 
-  // "Cliente varios" lo resuelve el backend (lo crea si todavía no existe)
+  // "Cliente varios" (solo boleta simple) lo resuelve el backend: lo crea
+  // si todavía no existe
   async function usarClienteVarios() {
-    setDocumento(DOC_CLIENTE_VARIOS);
     setMensaje('');
     if (clienteVarios) {
       onSeleccionar(clienteVarios);
@@ -524,9 +538,31 @@ function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecarg
             {!esVarios && cliente.celular ? ` · ${cliente.celular}` : ''}
           </small>
         </div>
-        <button type="button" className="pos-enlace" onClick={cambiarCliente}>
-          Cambiar
-        </button>
+        {soloClienteVarios ? (
+          <small className="pos-cliente__nota">Boleta simple</small>
+        ) : (
+          <button type="button" className="pos-enlace" onClick={cambiarCliente}>
+            Cambiar
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  // Boleta simple mientras se obtiene "Cliente varios" (o si falló)
+  if (soloClienteVarios) {
+    return (
+      <div className="pos-cliente">
+        {mensaje ? (
+          <>
+            <p className="pos-cliente__aviso">{mensaje}</p>
+            <button type="button" className="pos-enlace" onClick={usarClienteVarios} disabled={buscando}>
+              Reintentar
+            </button>
+          </>
+        ) : (
+          <p className="pos-cliente__aviso pos-cliente__aviso--info">Cargando Cliente varios…</p>
+        )}
       </div>
     );
   }
@@ -559,17 +595,6 @@ function SelectorCliente({ esFactura, clientes, cliente, onSeleccionar, onRecarg
       </div>
 
       {mensaje && <p className="pos-cliente__aviso">{mensaje}</p>}
-
-      {!esFactura && !registrando && (
-        <button
-          type="button"
-          className="pos-enlace"
-          onClick={usarClienteVarios}
-          disabled={buscando}
-        >
-          Vender sin DNI (Cliente varios)
-        </button>
-      )}
 
       {registrando && (
         <>
@@ -692,7 +717,7 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
     listarTiposComprobante()
       .then((lista) => {
         setComprobantes(lista);
-        const boleta = lista.find((c) => /boleta/i.test(c.label));
+        const boleta = lista.find((c) => /^boleta$/i.test(c.label.trim()));
         setIdComprobante((boleta ?? lista[0])?.value ?? '');
       })
       .catch(() => setComprobantes([]));
@@ -719,6 +744,7 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
 
   const comprobanteSel = comprobantes.find((c) => c.value === idComprobante);
   const esFactura = /factura/i.test(comprobanteSel?.label ?? '');
+  const soloClienteVarios = esBoletaSimple(comprobanteSel?.label);
   // Series del comprobante elegido (B001, F001...). Si hay una sola se usa sola.
   const seriesDelTipo = series.filter((s) => s.idTipoComprobante === idComprobante);
   const serieSel = seriesDelTipo.find((s) => s.value === idSerie) ?? seriesDelTipo[0];
@@ -916,10 +942,13 @@ El stock vuelve al inventario y deja de contar en la caja. Escribe el motivo:`
               <span className="pos-campo__label">
                 <IconUserCircle size={15} />
                 Cliente {esFactura && <em>· RUC obligatorio para factura</em>}
+                {soloClienteVarios && <em>· siempre Cliente varios</em>}
+                {!esFactura && !soloClienteVarios && <em>· DNI obligatorio para boleta</em>}
               </span>
               <SelectorCliente
                 key={claveCliente}
                 esFactura={esFactura}
+                soloClienteVarios={soloClienteVarios}
                 clientes={clientes}
                 cliente={cliente}
                 onSeleccionar={setCliente}

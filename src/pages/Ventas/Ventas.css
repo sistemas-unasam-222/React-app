@@ -867,3 +867,15 @@
 .pos-enlace--tabla {
   margin-top: 0;
 }
+
+/* Boleta simple: el cliente siempre es "Cliente varios" (no se puede cambiar) */
+.pos-cliente__nota {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
