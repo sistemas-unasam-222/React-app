@@ -229,15 +229,6 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
   const registrarRef = useRef(null);
 
   useEffect(() => {
-    // DNI 00000000 = "Cliente varios": no es un DNI real, así que NO se
-    // consulta RENIEC (no se gasta una consulta). Se llena con un nombre fijo.
-    if (documento === DOC_CLIENTE_VARIOS) {
-      setDatos((d) => ({ ...d, nombres: 'CLIENTE', apellidoPa: 'VARIOS', apellidoMa: 'GENERAL' }));
-      setConsulta('ok');
-      setTimeout(() => registrarRef.current?.focus(), 0);
-      return undefined;
-    }
-
     let vigente = true;
     setConsulta('cargando');
     const peticion = esEmpresa ? consultarRuc(documento) : consultarDni(documento);
@@ -338,7 +329,7 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
           <div>
             <strong>{nombreMostrado}</strong>
             <small>
-              {documento === DOC_CLIENTE_VARIOS ? 'Cliente genérico para ventas sin DNI' : `Datos de ${esEmpresa ? 'SUNAT' : 'RENIEC'}`}
+              {`Datos de ${esEmpresa ? 'SUNAT' : 'RENIEC'}`}
               {infoSunat?.estado && ` · ${infoSunat.estado}`}
               {infoSunat?.condicion && ` · ${infoSunat.condicion}`}
             </small>

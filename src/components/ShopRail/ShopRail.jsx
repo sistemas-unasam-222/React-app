@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { RUTAS } from '../../rutas.js';
 import { IconHome, IconSearch, IconCart } from '../icons/icons.jsx';
 import { contarItems, leerCarrito } from '../../utils/carrito.js';
 import './ShopRail.css';
@@ -18,9 +19,9 @@ function ShopRail() {
   function irAlBuscador() {
     setBuscarActivo(true);
     const enfocar = () => document.getElementById('shop-buscador')?.focus();
-    if (pathname === '/') enfocar();
+    if (pathname === RUTAS.catalogo) enfocar();
     else {
-      navigate('/');
+      navigate(RUTAS.catalogo);
       setTimeout(enfocar, 150);
     }
   }
@@ -36,8 +37,8 @@ function ShopRail() {
   return (
     <aside className="shop__rail">
       <Link
-        to="/"
-        className={`shop__rail-icon ${pathname === '/' && !buscarActivo ? 'shop__rail-icon--active' : ''}`}
+        to={RUTAS.catalogo}
+        className={`shop__rail-icon ${pathname === RUTAS.catalogo && !buscarActivo ? 'shop__rail-icon--active' : ''}`}
         onClick={() => setBuscarActivo(false)}
         title="Inicio"
       >
@@ -54,8 +55,8 @@ function ShopRail() {
       </button>
 
       <Link
-        to="/carrito"
-        className={`shop__rail-icon shop__rail-icon--carrito ${pathname === '/carrito' ? 'shop__rail-icon--active' : ''}`}
+        to={RUTAS.carrito}
+        className={`shop__rail-icon shop__rail-icon--carrito ${pathname === RUTAS.carrito ? 'shop__rail-icon--active' : ''}`}
         onClick={() => setBuscarActivo(false)}
         title="Carrito"
       >

@@ -34,9 +34,14 @@ function ProductosSegunRol() {
 function App() {
   return (
     <Routes>
+      {/* La raíz abre el panel (si no hay sesión, RutaProtegida lleva al login) */}
+      <Route path="/" element={<Navigate to={RUTAS.inicio} replace />} />
+
       {/* Tienda en línea (pública) — clientes */}
-      <Route path="/" element={<Tienda />} />
-      <Route path="/carrito" element={<Carrito />} />
+      <Route path={RUTAS.catalogo} element={<Tienda />} />
+      <Route path={RUTAS.carrito} element={<Carrito />} />
+      {/* Dirección anterior del carrito */}
+      <Route path="/carrito" element={<Navigate to={RUTAS.carrito} replace />} />
 
       {/* Login del personal (Dueño/Cajero/Vendedor) */}
       <Route path={RUTAS.login} element={<AdminLogin />} />

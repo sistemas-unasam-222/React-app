@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { RUTAS } from '../../rutas.js';
 import {
   IconArrowRight,
   IconChevronRight,
@@ -325,7 +326,7 @@ function Tienda() {
               )}
             </form>
 
-            <Link to="/carrito" className="shop-top__carrito" title="Ver carrito">
+            <Link to={RUTAS.carrito} className="shop-top__carrito" title="Ver carrito">
               <IconCart size={22} />
               <span>Carrito</span>
               {cantidadCarrito > 0 && <span className="shop-top__badge">{cantidadCarrito}</span>}

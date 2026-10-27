@@ -38,17 +38,6 @@ export function IconTag(props) {
   );
 }
 
-export function IconUsers(props) {
-  return (
-    <Icon {...props}>
-      <circle cx="9" cy="8" r="3" />
-      <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
-      <circle cx="17" cy="8" r="2.5" />
-      <path d="M15.5 14.2c2.6.4 4.5 2.7 4.5 5.8" />
-    </Icon>
-  );
-}
-
 export function IconRepeat(props) {
   return (
     <Icon {...props}>
@@ -198,25 +187,6 @@ export function IconParlante(props) {
       <rect x="5" y="2" width="14" height="20" rx="3" />
       <circle cx="12" cy="9" r="3.2" />
       <circle cx="12" cy="17" r="1.3" fill="currentColor" stroke="none" />
-    </Icon>
-  );
-}
-
-export function IconAudifonos(props) {
-  return (
-    <Icon {...props}>
-      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
-      <rect x="2.5" y="13" width="4" height="7" rx="1.6" />
-      <rect x="17.5" y="13" width="4" height="7" rx="1.6" />
-    </Icon>
-  );
-}
-
-export function IconPowerbank(props) {
-  return (
-    <Icon {...props}>
-      <rect x="6" y="3" width="12" height="18" rx="2.5" />
-      <path d="M13 7l-3.5 5H12l-1 5 3.5-5H12l1-5z" fill="currentColor" stroke="none" />
     </Icon>
   );
 }

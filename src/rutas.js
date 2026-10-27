@@ -35,8 +35,9 @@ export const RUTAS = {
   // Configuración
   negocio: '/dashboard/configuracion/negocio',
 
-  // Tienda pública
-  catalogo: '/',
+  // Tienda pública (la raíz "/" lleva al panel)
+  catalogo: '/tienda',
+  carrito: '/tienda/carrito',
   login: '/admin/login',
 };
 

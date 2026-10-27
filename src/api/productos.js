@@ -1,21 +1,9 @@
 import api from './axios.js';
 import { imagenOptimizada } from '../utils/imagenes.js';
 
-// Fotos de los productos: el dueño las sube desde Productos (columna Foto)
-// y quedan en Cloudinary; el backend envía el enlace en `imagen`.
-//
-// Respaldo local (solo si el producto aún no tiene foto en el backend):
-// código del producto → ruta dentro de public/img/productos/.
-//
-// Fotos disponibles: parlante-jbl-go4, audifono-t11-movisum,
-// parlante-jbl-charge5, audifono-enjoy-p1-movisum, cargador-samsung-45w,
-// cargador-tronic-5v2a, cargador-tranyoo-120w, usb-kingston-32gb,
-// usb-kingston-64gb, usb-sandisk-16gb, cable-auxiliar-romax,
-// receptor-bluetooth-tav0032, reloj-digital-bossney, dvd-player-lidimi
-// (todas .webp).
-export const IMAGENES_POR_PRODUCTO = {
-  // 'P0000001': '/img/productos/parlante-jbl-go4.webp',
-};
+// Fotos de los productos: el dueño las sube desde Productos (columna Foto
+// o "Subir varias fotos") y quedan en Cloudinary; el backend envía el
+// enlace en `imagen`. Sin foto, la tienda muestra el ícono de la categoría.
 
 // Convierte un producto del catálogo público (GET /api/tienda/productos →
 // ProductoTiendaDTO, sin precio de compra) a la forma que usa la tienda y
@@ -35,7 +23,7 @@ function adaptarProducto(dto) {
     calidad: dto.calidadProducto,
     estado,
     // 400 px alcanza para las tarjetas de la tienda (también en pantallas retina)
-    imagen: imagenOptimizada(dto.imagen, 400) || IMAGENES_POR_PRODUCTO[dto.idproducto],
+    imagen: imagenOptimizada(dto.imagen, 400),
   };
 }
 

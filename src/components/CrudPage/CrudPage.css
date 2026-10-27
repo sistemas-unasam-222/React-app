@@ -362,13 +362,6 @@
   background: var(--crud-azul-suave);
 }
 
-.crud__accion-eliminar {
-  color: var(--crud-rojo) !important;
-}
-.crud__accion-eliminar:hover {
-  background: var(--crud-rojo-suave) !important;
-}
-
 /* Badges reutilizables para columnas de estado/calidad */
 .crud__badge {
   display: inline-flex;

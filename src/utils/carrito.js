@@ -68,10 +68,6 @@ export function quitarDelCarrito(idProducto) {
   return items;
 }
 
-export function vaciarCarrito() {
-  guardarCarrito([]);
-}
-
 export function contarItems(items) {
   return items.reduce((total, item) => total + item.cantidad, 0);
 }

@@ -60,12 +60,10 @@ export function StatCard({ icon: Icon, color = '#2563eb', bg, value, label }) {
 // Proveedores, Clientes, Colaboradores, Productos y Movimientos de Caja en
 // la versión Thymeleaf (todas usan la misma hoja de estilos, calidad.css).
 //
-// Dos modos:
-// - Local: si solo se pasa `datosIniciales`, todo vive en useState (páginas
-//   que todavía no están conectadas al backend).
-// - Backend: si se pasa `cargar` (y `crear` / `actualizar` / `eliminar`),
-//   los datos vienen de la API y cada acción llama al endpoint y luego
-//   recarga la tabla. Los errores del backend se muestran en el formulario.
+// Los datos vienen de la API (`cargar`); `crear` y `actualizar` llaman al
+// endpoint y luego recargan la tabla. Los errores del backend se muestran en
+// el formulario. No hay "Eliminar": regla de negocio, la base no borra datos
+// (los registros se desactivan cambiando su estado).
 //
 // Opciones de los <select>: pueden ser textos ('Audio') o { value, label }.
 // Campo con `bloqueadoAlEditar: true`: solo se puede llenar al crear.
@@ -83,27 +81,19 @@ function CrudPage({
   calcularEstadisticas,
   campos,
   columnas,
-  datosIniciales = [],
   valoresVacios,
-  prefijoId = 'REG',
   validar,
   cargar,
   crear,
   actualizar,
-  eliminar,
-  mensajeConfirmarEliminar = '¿Eliminar este registro?',
   // Botones propios de una página junto a "Nuevo". Recibe { datos, recargar }.
   accionesExtra,
 }) {
-  const conBackend = typeof cargar === 'function';
-  // En modo backend, Editar/Eliminar solo aparecen si la API los ofrece
-  const puedeEditar = !conBackend || typeof actualizar === 'function';
-  const puedeEliminar = !conBackend || typeof eliminar === 'function';
-  // Sin crear ni actualizar (API de solo lectura) no tiene sentido mostrar el formulario
-  const soloLectura = conBackend && typeof crear !== 'function' && typeof actualizar !== 'function';
-  const puedeCrear = !conBackend || typeof crear === 'function';
-  const [datos, setDatos] = useState(conBackend ? [] : datosIniciales);
-  const [cargando, setCargando] = useState(conBackend);
+  // "Nuevo" y "Editar" solo aparecen si la API los ofrece
+  const puedeEditar = typeof actualizar === 'function';
+  const puedeCrear = typeof crear === 'function';
+  const [datos, setDatos] = useState([]);
+  const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [formulario, setFormulario] = useState(valoresVacios);
@@ -115,7 +105,6 @@ function CrudPage({
   const formRef = useRef(null);
 
   async function recargar() {
-    if (!conBackend) return;
     setCargando(true);
     setErrorCarga('');
     try {
@@ -190,34 +179,19 @@ function CrudPage({
     }
     setErrorFormulario('');
 
-    if (conBackend) {
-      setGuardando(true);
-      try {
-        if (editandoId != null) await actualizar(editandoId, formulario);
-        else await crear(formulario);
-        setFormulario(valoresVacios);
-        setEditandoId(null);
-        setFormAbierto(false);
-        await recargar();
-      } catch (error) {
-        setErrorFormulario(mensajeError(error));
-      } finally {
-        setGuardando(false);
-      }
-      return;
+    setGuardando(true);
+    try {
+      if (editandoId != null) await actualizar(editandoId, formulario);
+      else await crear(formulario);
+      setFormulario(valoresVacios);
+      setEditandoId(null);
+      setFormAbierto(false);
+      await recargar();
+    } catch (error) {
+      setErrorFormulario(mensajeError(error));
+    } finally {
+      setGuardando(false);
     }
-
-    if (editandoId != null) {
-      setDatos((actual) =>
-        actual.map((fila) => (fila.id === editandoId ? { ...fila, ...formulario } : fila))
-      );
-    } else {
-      const nuevoId = `${prefijoId}-${String(datos.length + 1).padStart(3, '0')}`;
-      setDatos((actual) => [...actual, { id: nuevoId, ...formulario }]);
-    }
-    setFormulario(valoresVacios);
-    setEditandoId(null);
-    setFormAbierto(false);
   }
 
   function manejarEditar(fila) {
@@ -226,22 +200,6 @@ function CrudPage({
     setEditandoId(id);
     setErrorFormulario('');
     abrirFormulario();
-  }
-
-  async function manejarEliminar(id) {
-    if (!window.confirm(mensajeConfirmarEliminar)) return;
-    if (conBackend) {
-      try {
-        await eliminar(id);
-        if (editandoId === id) manejarCancelar();
-        await recargar();
-      } catch (error) {
-        window.alert(mensajeError(error));
-      }
-      return;
-    }
-    setDatos((actual) => actual.filter((fila) => fila.id !== id));
-    if (editandoId === id) manejarCancelar();
   }
 
   // Búsqueda tolerante: sin tildes, por palabras y aceptando plurales
@@ -273,14 +231,14 @@ function CrudPage({
           </div>
           <span className="crud__contador">{datosFiltrados.length} registro(s)</span>
           {accionesExtra?.({ datos, recargar })}
-          {puedeCrear && !soloLectura && (
+          {puedeCrear && (
             <button type="button" className="crud__btn crud__btn--nuevo" onClick={manejarNuevo}>
               Nuevo
             </button>
           )}
         </div>
 
-        {formAbierto && !soloLectura && (
+        {formAbierto && (
           <form className="crud__seccion crud__formulario" onSubmit={manejarGuardar} ref={formRef}>
             <h2 className="crud__titulo-form">{editandoId != null ? 'Editar registro' : 'Nuevo registro'}</h2>
             <div className="crud__campos">
@@ -378,11 +336,6 @@ function CrudPage({
                       {puedeEditar && (
                         <button type="button" onClick={() => manejarEditar(fila)}>
                           Editar
-                        </button>
-                      )}
-                      {puedeEliminar && (
-                        <button type="button" className="crud__accion-eliminar" onClick={() => manejarEliminar(fila.id)}>
-                          Eliminar
                         </button>
                       )}
                     </td>

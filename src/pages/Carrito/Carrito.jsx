@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { RUTAS } from '../../rutas.js';
 import {
   IconArrowRight,
   IconBox,
@@ -102,7 +103,7 @@ function Carrito() {
       <main className="shop__main">
         <div className="carrito">
           <header className="carrito__header">
-            <Link to="/" className="carrito__volver">
+            <Link to={RUTAS.catalogo} className="carrito__volver">
               Seguir comprando
             </Link>
             <h1>Tu carrito</h1>
@@ -114,7 +115,7 @@ function Carrito() {
                 <IconBox size={40} />
               </div>
               <p>Tu carrito está vacío</p>
-              <Link to="/" className="carrito-vacio__boton">
+              <Link to={RUTAS.catalogo} className="carrito-vacio__boton">
                 Ir a la tienda
                 <IconArrowRight size={16} />
               </Link>
