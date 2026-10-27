@@ -5,6 +5,7 @@ import { listarProductosParaVenta } from '../../api/productos.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { coincideBusqueda } from '../../utils/busqueda.js';
 import { claseBadgeEstado } from '../../utils/badges.js';
+import { imagenOptimizada } from '../../utils/imagenes.js';
 
 function formatearSoles(valor) {
   return `S/ ${(Number(valor) || 0).toFixed(2)}`;
@@ -89,7 +90,19 @@ function ConsultaProductos() {
                 filtrados.map((p) => (
                   <tr key={p.idproducto}>
                     <td>{p.idproducto}</td>
-                    <td>{p.nombre}</td>
+                    <td>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        {p.imagen && (
+                          <img
+                            src={imagenOptimizada(p.imagen, 80)}
+                            alt=""
+                            loading="lazy"
+                            style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
+                          />
+                        )}
+                        {p.nombre}
+                      </span>
+                    </td>
                     <td>{p.categoria}</td>
                     <td>{p.calidad}</td>
                     <td>{formatearSoles(p.precioVenta)}</td>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconBox, IconCheck, IconAlertTriangle, IconCash } from '../../components/icons/icons.jsx';
 import { claseBadgeEstado } from '../../utils/badges.js';
+import FotoProducto from './FotoProducto.jsx';
 import {
   actualizarProducto,
   crearProducto,
@@ -81,6 +82,11 @@ function Productos() {
       ]}
       valoresVacios={VALORES_VACIOS}
       columnas={[
+        {
+          key: 'imagen',
+          label: 'Foto',
+          render: (fila) => <FotoProducto idProducto={fila.idproducto} nombre={fila.nombre} imagen={fila.imagen} />,
+        },
         { key: 'idproducto', label: 'Código' },
         { key: 'nombre', label: 'Nombre' },
         { key: 'precioCompra', label: 'P. Compra', render: (fila) => formatearSoles(fila.precioCompra) },

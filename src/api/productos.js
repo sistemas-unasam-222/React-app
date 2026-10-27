@@ -1,9 +1,11 @@
 import api from './axios.js';
+import { imagenOptimizada } from '../utils/imagenes.js';
 
-// Fotos de los productos. El backend todavía no guarda imágenes, así que
-// se asocian aquí por `idproducto` (el código del producto en la base de
-// datos). Para ponerle foto a un producto: agrega su código y la ruta de
-// la imagen dentro de public/img/productos/.
+// Fotos de los productos: el dueño las sube desde Productos (columna Foto)
+// y quedan en Cloudinary; el backend envía el enlace en `imagen`.
+//
+// Respaldo local (solo si el producto aún no tiene foto en el backend):
+// código del producto → ruta dentro de public/img/productos/.
 //
 // Fotos disponibles: parlante-jbl-go4, audifono-t11-movisum,
 // parlante-jbl-charge5, audifono-enjoy-p1-movisum, cargador-samsung-45w,
@@ -32,7 +34,8 @@ function adaptarProducto(dto) {
     categoria: dto.categoriaProducto ?? 'Otros',
     calidad: dto.calidadProducto,
     estado,
-    imagen: IMAGENES_POR_PRODUCTO[dto.idproducto],
+    // 400 px alcanza para las tarjetas de la tienda (también en pantallas retina)
+    imagen: imagenOptimizada(dto.imagen, 400) || IMAGENES_POR_PRODUCTO[dto.idproducto],
   };
 }
 
@@ -51,6 +54,7 @@ function adaptarFilaAdmin(dto) {
     id: dto.idproducto,
     idproducto: dto.idproducto,
     nombre: dto.nombreProducto,
+    imagen: dto.imagen,
     precioCompra: Number(dto.precioCompra ?? 0),
     precioVenta: Number(dto.precioVenta ?? 0),
     stock: dto.stockActual ?? 0,
@@ -100,6 +104,15 @@ export async function actualizarProducto(id, formulario) {
   });
 }
 
+// Sube o reemplaza la foto (POST /api/productos/{id}/imagen, solo el dueño).
+// Devuelve el producto actualizado, con el enlace nuevo en `imagen`.
+export async function subirImagenProducto(id, archivo) {
+  const datos = new FormData();
+  datos.append('archivo', archivo);
+  const { data } = await api.post(`/productos/${encodeURIComponent(id)}/imagen`, datos);
+  return data;
+}
+
 // ---- Personal que vende (cajero y vendedor) ----
 // GET /api/productos/catalogo-venta: sin precio de compra ni stock mínimo.
 // Misma forma que listarProductosAdmin en los campos que usa el punto de venta.
@@ -109,6 +122,7 @@ export async function listarProductosParaVenta() {
     id: dto.idproducto,
     idproducto: dto.idproducto,
     nombre: dto.nombreProducto,
+    imagen: dto.imagen,
     precioVenta: Number(dto.precioVenta ?? 0),
     stock: dto.stockActual ?? 0,
     categoria: dto.categoriaProducto,
