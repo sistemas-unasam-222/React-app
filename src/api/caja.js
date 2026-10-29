@@ -33,7 +33,8 @@ export async function listarMovimientosDeTurno(idTurnoCaja) {
 
 // Resumen para el arqueo, calculado por el backend: monto inicial + ventas
 // en EFECTIVO + movimientos = esperado en caja. Las ventas con Yape, Plin o
-// transferencia vienen aparte porque no entran al cajón.
+// transferencia vienen aparte porque no entran al cajón. Para el cuadre trae
+// además las ventas por método de pago y los ingresos/egresos por separado.
 export async function obtenerResumenTurno(idTurnoCaja) {
   const { data } = await api.get(`/turnos-caja/${idTurnoCaja}/resumen`);
   return {
@@ -42,7 +43,32 @@ export async function obtenerResumenTurno(idTurnoCaja) {
     ventasOtrosMedios: Number(data.ventasOtrosMedios ?? 0),
     movimientosNeto: Number(data.movimientosNeto ?? 0),
     esperadoEnCaja: Number(data.esperadoEnCaja ?? 0),
+    totalVentas: Number(data.totalVentas ?? 0),
+    cantidadVentas: Number(data.cantidadVentas ?? 0),
+    ventasAnuladas: Number(data.ventasAnuladas ?? 0),
+    otrosIngresos: Number(data.otrosIngresos ?? 0),
+    otrosEgresos: Number(data.otrosEgresos ?? 0),
+    ventasPorMetodo: (data.ventasPorMetodo ?? []).map((m) => ({
+      metodoPago: m.metodoPago,
+      cantidad: Number(m.cantidad ?? 0),
+      total: Number(m.total ?? 0),
+    })),
   };
+}
+
+// Turnos cerrados entre dos fechas ('AAAA-MM-DD'), del más reciente al más
+// antiguo. El dueño recibe todos; cajeros y vendedores, solo los suyos.
+export async function listarHistorialCaja({ desde, hasta }) {
+  const { data } = await api.get('/turnos-caja/historial', { params: { desde, hasta } });
+  return data.map((t) => ({
+    ...t,
+    montoInicial: Number(t.montoInicial ?? 0),
+    totalVendido: Number(t.totalVendido ?? 0),
+    cantidadVentas: Number(t.cantidadVentas ?? 0),
+    esperadoEnCaja: Number(t.esperadoEnCaja ?? 0),
+    montoContado: Number(t.montoContado ?? 0),
+    diferencia: Number(t.diferencia ?? 0),
+  }));
 }
 
 // Cierra el turno. El backend calcula lo esperado y la diferencia; si no

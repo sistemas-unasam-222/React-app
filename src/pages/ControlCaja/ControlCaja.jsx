@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../components/CrudPage/CrudPage.jsx';
+import CuadreTurno from '../../components/CuadreTurno/CuadreTurno.jsx';
 import { IconCart, IconCash } from '../../components/icons/icons.jsx';
 import {
   abrirTurno,
@@ -10,6 +11,8 @@ import {
   obtenerTurnoAbierto,
 } from '../../api/caja.js';
 import { mensajeDeError } from '../../api/errores.js';
+import { obtenerNegocio } from '../../api/negocio.js';
+import { htmlCierreCaja, imprimirHtml } from '../../utils/ticket.js';
 import { RUTAS } from '../../rutas.js';
 import { obtenerSesion } from '../../auth/sesion.js';
 import './ControlCaja.css';
@@ -93,6 +96,20 @@ function ControlCaja() {
   const diferencia = montoFisicoReal === '' ? 0 : Number(montoFisicoReal) - esperado;
   const hayDiferencia = montoFisicoReal !== '' && Math.abs(diferencia) >= 0.005;
 
+  async function imprimirCuadre() {
+    // Sin datos del negocio igual se imprime (con el nombre por defecto)
+    const negocio = await obtenerNegocio().catch(() => null);
+    imprimirHtml(
+      htmlCierreCaja({
+        turno,
+        resumen,
+        negocio,
+        responsable: obtenerSesion()?.nombreCompleto,
+        contado: montoFisicoReal,
+      })
+    );
+  }
+
   async function manejarCierre(evento) {
     evento.preventDefault();
     if (hayDiferencia && !justificacion.trim()) {
@@ -165,7 +182,7 @@ function ControlCaja() {
           </div>
         </form>
       ) : (
-        <form className="crud__main control-caja__panel" onSubmit={manejarCierre}>
+        <form className="crud__main control-caja__panel control-caja__panel--cierre" onSubmit={manejarCierre}>
           <div className="crud__seccion">
             <h2 className="crud__titulo-form">Cierre de Caja y Arqueo</h2>
             <div className="control-caja__resumen">
@@ -176,20 +193,16 @@ function ControlCaja() {
                 <strong>Hora apertura:</strong> {formatearHora(turno.apertura)}
               </span>
               <span>
-                <strong>Monto inicial:</strong> {formatearSoles(turno.montoInicial)}
+                <strong>Responsable:</strong> {obtenerSesion()?.nombreCompleto ?? ''}
               </span>
+            </div>
+            {resumen && <CuadreTurno resumen={resumen} />}
+            <div className="control-caja__esperado" title="Yape, Plin, transferencia y tarjeta no entran al cajón">
               <span>
-                <strong>Ventas en efectivo:</strong> {formatearSoles(resumen?.ventasEfectivo)}
+                Efectivo esperado en caja
+                <small>Monto inicial + ventas en efectivo + ingresos − egresos</small>
               </span>
-              <span>
-                <strong>Movimientos (neto):</strong> {formatearSoles(resumen?.movimientosNeto)}
-              </span>
-              <span title="Yape, Plin, transferencia: no entran al cajón">
-                <strong>Otros medios (no en caja):</strong> {formatearSoles(resumen?.ventasOtrosMedios)}
-              </span>
-              <span>
-                <strong>Esperado en caja:</strong> {formatearSoles(esperado)}
-              </span>
+              <strong>{formatearSoles(esperado)}</strong>
             </div>
             <div className="crud__campos">
               <label className="crud__campo">
@@ -229,6 +242,15 @@ function ControlCaja() {
           <div className="crud__seccion crud__botones">
             <button type="submit" className="crud__btn crud__btn--guardar" disabled={guardando}>
               {guardando ? 'Cerrando…' : 'Cerrar Turno'}
+            </button>
+            <button
+              type="button"
+              className="crud__btn crud__btn--cancelar"
+              onClick={imprimirCuadre}
+              disabled={!resumen}
+              title="Imprime el cuadre en la ticketera (antes de cerrar el turno)"
+            >
+              Imprimir cuadre
             </button>
             <BotonIrAVentas habilitado />
           </div>

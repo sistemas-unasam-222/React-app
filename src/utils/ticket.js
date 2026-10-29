@@ -105,8 +105,65 @@ export function htmlTicket(venta, negocio) {
 </body></html>`;
 }
 
-// Imprime el ticket desde un iframe oculto (no lo bloquean los navegadores)
-export function imprimirTicket(venta, negocio) {
+// Cuadre de caja de un turno en el mismo formato de 80 mm, para dejarlo
+// impreso junto con el dinero al cerrar. "contado" es lo que el cajero
+// escribió como monto físico (puede faltar si aún no lo contó).
+export function htmlCierreCaja({ turno, resumen, negocio, responsable, contado }) {
+  const titulo = negocio?.nombreComercial || negocio?.razonSocial || 'Mi negocio';
+  const utilidad = resumen.totalVentas + resumen.otrosIngresos - resumen.otrosEgresos;
+  const metodos = resumen.ventasPorMetodo
+    .map((m) => fila(`${m.metodoPago} (${m.cantidad})`, soles(m.total)))
+    .join('');
+  const hayContado = contado !== '' && contado != null;
+  const diferencia = hayContado ? Number(contado) - resumen.esperadoEnCaja : 0;
+
+  return `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Cierre de caja</title>
+<style>
+  @page { size: 80mm auto; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 4mm; width: 80mm; font-family: 'Courier New', monospace; font-size: 11.5px; color: #000; }
+  .centro { text-align: center; }
+  .titulo { font-size: 15px; font-weight: 700; }
+  .grande { font-size: 13px; font-weight: 700; }
+  .sep { border-top: 1px dashed #000; margin: 6px 0; }
+  .fila { display: flex; justify-content: space-between; gap: 6px; }
+  .fila span:last-child { text-align: right; white-space: nowrap; }
+  .total { font-size: 13px; font-weight: 700; }
+  .firma { margin-top: 28px; border-top: 1px solid #000; text-align: center; padding-top: 2px; }
+</style></head>
+<body>
+  <div class="centro">
+    <div class="titulo">${escapar(titulo)}</div>
+    <div class="grande">CIERRE DE CAJA</div>
+  </div>
+  <div class="sep"></div>
+  ${fila('Caja:', turno.nombreCaja)}
+  ${responsable ? fila('Responsable:', responsable) : ''}
+  ${fila('Apertura:', fechaHora(turno.apertura))}
+  ${turno.cierre ? fila('Cierre:', fechaHora(turno.cierre)) : ''}
+  ${fila('Impreso:', fechaHora(new Date()))}
+  <div class="sep"></div>
+  ${fila(`(+) Ventas (${resumen.cantidadVentas})`, soles(resumen.totalVentas))}
+  ${fila('(+) Otros ingresos', soles(resumen.otrosIngresos))}
+  ${fila('(-) Otros egresos', soles(resumen.otrosEgresos))}
+  ${fila('(=) Utilidad operativa', soles(utilidad), 'total')}
+  ${fila('(+) Monto inicial', soles(resumen.montoInicial))}
+  ${fila('(=) TOTAL FINAL', soles(utilidad + resumen.montoInicial), 'total')}
+  ${resumen.ventasAnuladas ? fila('Ventas anuladas:', String(resumen.ventasAnuladas)) : ''}
+  <div class="sep"></div>
+  <div class="grande">Ventas por método de pago</div>
+  ${metodos}
+  <div class="sep"></div>
+  ${fila('Efectivo esperado', soles(resumen.esperadoEnCaja), 'total')}
+  ${hayContado ? fila('Efectivo contado', soles(contado)) : ''}
+  ${hayContado ? fila('Diferencia', soles(diferencia), 'total') : ''}
+  <div class="firma">Firma del responsable</div>
+</body></html>`;
+}
+
+// Imprime un documento desde un iframe oculto (no lo bloquean los navegadores)
+export function imprimirHtml(html) {
   const marco = document.createElement('iframe');
   marco.setAttribute('aria-hidden', 'true');
   Object.assign(marco.style, { position: 'fixed', right: '0', bottom: '0', width: '0', height: '0', border: '0' });
@@ -114,7 +171,7 @@ export function imprimirTicket(venta, negocio) {
 
   const doc = marco.contentDocument;
   doc.open();
-  doc.write(htmlTicket(venta, negocio));
+  doc.write(html);
   doc.close();
 
   const quitar = () => setTimeout(() => marco.remove(), 500);
@@ -125,4 +182,8 @@ export function imprimirTicket(venta, negocio) {
     marco.contentWindow.print();
     setTimeout(() => marco.isConnected && marco.remove(), 60000);
   }, 150);
+}
+
+export function imprimirTicket(venta, negocio) {
+  imprimirHtml(htmlTicket(venta, negocio));
 }

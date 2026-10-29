@@ -7,6 +7,7 @@ export const RUTAS = {
   // Caja
   turno: '/dashboard/caja/turno',
   movimientos: '/dashboard/caja/movimientos',
+  historialCaja: '/dashboard/caja/historial',
   cajas: '/dashboard/caja/cajas',
 
   // Ventas

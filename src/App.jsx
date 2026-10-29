@@ -12,6 +12,7 @@ import Proveedores from './pages/Proveedores/Proveedores.jsx';
 import Ventas from './pages/Ventas/Ventas.jsx';
 import Movimientos from './pages/Movimientos/Movimientos.jsx';
 import ControlCaja from './pages/ControlCaja/ControlCaja.jsx';
+import HistorialCaja from './pages/HistorialCaja/HistorialCaja.jsx';
 import Colaboradores from './pages/Colaboradores/Colaboradores.jsx';
 import Cargos from './pages/Cargos/Cargos.jsx';
 import Usuarios from './pages/Usuarios/Usuarios.jsx';
@@ -64,6 +65,7 @@ function App() {
         {/* Caja */}
         <Route path={RUTAS.turno} element={<ControlCaja />} />
         <Route path={RUTAS.movimientos} element={<Movimientos />} />
+        <Route path={RUTAS.historialCaja} element={<HistorialCaja />} />
         <Route path={RUTAS.cajas} element={<RutaProtegida roles={SOLO_DUENO}><Cajas /></RutaProtegida>} />
 
         {/* Ventas */}

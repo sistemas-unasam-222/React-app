@@ -33,6 +33,7 @@ const NAV_ITEMS = [
     children: [
       { label: 'Control de Turno', to: RUTAS.turno },
       { label: 'Movimientos de Caja', to: RUTAS.movimientos },
+      { label: 'Historial de Caja', to: RUTAS.historialCaja },
       { label: 'Cajas', to: RUTAS.cajas, roles: SOLO_DUENO },
     ],
   },
