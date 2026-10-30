@@ -38,12 +38,12 @@
 
 .subida-masiva__cabecera h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .subida-masiva__cabecera p {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #475569;
 }
 
@@ -52,7 +52,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px 22px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #334155;
 }
 
@@ -79,7 +79,7 @@
 .subida-masiva__lista table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* La ventana vive dentro de la página Productos: se anulan los estilos de
@@ -95,7 +95,7 @@
   padding: 10px 8px;
   background: #fff;
   text-align: left;
-  font-size: 12px;
+  font-size: 0.8125rem;
   text-transform: uppercase;
   color: #64748b;
   border-bottom: 1px solid #e2e8f0;
@@ -139,7 +139,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #334155;
   cursor: pointer;
 }

@@ -46,7 +46,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .sidebar__brand-text {
@@ -56,7 +56,7 @@
 }
 
 .sidebar__brand-name {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #fff;
@@ -64,7 +64,7 @@
 }
 
 .sidebar__brand-role {
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   color: #60a5fa;
@@ -87,7 +87,7 @@
   border: 1px solid transparent;
   background: none;
   color: #cbd5e1;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-family: inherit;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -160,7 +160,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   color: #9aa7bd;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -190,7 +190,7 @@
   background: transparent;
   border-radius: 999px;
   color: #f87171;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   transition: background 0.15s, border-color 0.15s;

@@ -9,7 +9,7 @@
 
 .historial-caja__detalle {
   display: block;
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   color: var(--crud-texto-claro);
 }
 
@@ -26,7 +26,7 @@
   border-radius: 9px;
   padding: 14px;
   margin-bottom: 14px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--crud-texto-medio);
 }
 
@@ -35,6 +35,6 @@
   padding: 10px 14px;
   border-radius: 9px;
   background: var(--crud-ambar-suave);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--crud-texto);
 }

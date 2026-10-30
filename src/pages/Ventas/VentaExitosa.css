@@ -30,14 +30,14 @@
 
 .venta-ok__cabecera h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--crud-verde, #15803d);
 }
 
 .venta-ok__cabecera p {
   margin: 2px 0 0;
   color: var(--crud-texto-medio, #334155);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .venta-ok__check {
@@ -96,13 +96,13 @@
 }
 
 .venta-ok__vuelto span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #854d0e;
 }
 
 .venta-ok__vuelto strong {
-  font-size: 30px;
+  font-size: 1.875rem;
   line-height: 1.1;
   color: #713f12;
 }
@@ -116,7 +116,7 @@
 
 .venta-ok__boton kbd {
   font-family: inherit;
-  font-size: 11px;
+  font-size: 0.8125rem;
   padding: 1px 6px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.25);
@@ -132,7 +132,7 @@
   align-items: flex-start;
   margin-top: auto;
   padding-top: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--crud-texto-medio, #334155);
   cursor: pointer;
 }

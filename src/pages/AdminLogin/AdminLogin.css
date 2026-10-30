@@ -31,7 +31,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 1.25rem;
   margin-bottom: 14px;
 }
 
@@ -42,7 +42,7 @@
 }
 
 .admin-login__subtitle {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: #6b6459;
   margin: 0 0 24px;
   text-align: center;
@@ -79,7 +79,7 @@
 }
 
 .admin-login__error {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: #b3542c;
   padding-left: 4px;
 }

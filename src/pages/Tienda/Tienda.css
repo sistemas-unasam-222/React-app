@@ -59,7 +59,7 @@
   background: none;
   padding: 0;
   font-family: inherit;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   letter-spacing: -0.8px;
   color: #fff;
@@ -94,7 +94,7 @@
   border-radius: 12px 0 0 12px;
   padding: 0 10px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--shop-ink);
   cursor: pointer;
   max-width: 150px;
@@ -116,7 +116,7 @@
   outline: none;
   background: none;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--shop-ink);
 }
 
@@ -189,19 +189,19 @@
 
 .shop-top__sug-nombre {
   flex: 1;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
 .shop-top__sug-precio {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--shop-violet);
 }
 
 .shop-top__sug-todos button {
   justify-content: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--shop-violet);
 }
@@ -216,7 +216,7 @@
   color: #fff;
   text-decoration: none;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .shop-top__carrito:hover {
@@ -232,7 +232,7 @@
   padding: 0 5px;
   border-radius: 9999px;
   background: #e8663c;
-  font-size: 11px;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -263,7 +263,7 @@
   border-radius: 9999px;
   padding: 5px 12px;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 500;
   color: #e9e6ff;
   cursor: pointer;
@@ -297,7 +297,7 @@
 
 .shop-franja__texto h1 {
   margin: 0 0 6px;
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -1px;
   line-height: 1.15;
@@ -310,7 +310,7 @@
 .shop-franja__texto p {
   margin: 0 0 14px;
   color: var(--shop-muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .shop-franja__cta {
@@ -320,7 +320,7 @@
   background: var(--shop-violet);
   color: #fff;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-decoration: none;
   box-shadow: 0 4px 18px var(--shop-violet-shadow);
 }
@@ -391,7 +391,7 @@
 }
 
 .shop__hero-card .shop-card__nombre {
-  font-size: 12px;
+  font-size: 0.8125rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -441,7 +441,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.4px;
 }
@@ -484,7 +484,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--shop-violet);
 }
@@ -501,7 +501,7 @@
   border: 1px solid var(--shop-border);
   border-radius: 9999px;
   padding: 8px 8px 8px 20px;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   color: var(--shop-muted);
 }
 
@@ -515,7 +515,7 @@
   border: none;
   border-radius: 9999px;
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   font-family: inherit;
   color: var(--shop-ink);
@@ -556,7 +556,7 @@
 }
 
 .shop-section__header h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.8px;
   margin: 0;
@@ -569,7 +569,7 @@
   border: none;
   background: none;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 600;
   color: var(--shop-violet);
   cursor: pointer;
@@ -624,7 +624,7 @@
 }
 
 .shop-card__nombre {
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 600;
   letter-spacing: -0.2px;
   margin: 10px 4px 4px;
@@ -637,14 +637,14 @@
 
 /* Precio destacado (antes era gris y pequeño) */
 .shop-card__precio {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--shop-ink);
   margin: 0 4px 6px;
 }
 
 .shop__hero-card .shop-card__precio {
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--shop-muted);
 }
@@ -662,7 +662,7 @@
 }
 
 .shop-card__calidad {
-  font-size: 10px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--shop-violet);
   background: rgba(84, 51, 235, 0.1);
@@ -683,7 +683,7 @@
   left: 8px;
   background: #1c2536;
   color: #fff;
-  font-size: 10px;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   padding: 4px 10px;
@@ -707,7 +707,7 @@
   background: var(--shop-violet);
   color: #fff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 4px 12px var(--shop-violet-shadow);
@@ -755,7 +755,7 @@
   padding: 48px 20px;
   color: var(--shop-muted);
   text-align: center;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .shop__estado p {
@@ -828,7 +828,7 @@
   }
 
   .shop-top__logo {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .shop-top__carrito {
@@ -863,7 +863,7 @@
   }
 
   .shop-franja__texto h1 {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   /* En celular la franja es más baja: solo título y botón */

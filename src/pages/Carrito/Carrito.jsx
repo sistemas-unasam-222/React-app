@@ -15,6 +15,7 @@ import {
   construirLinkWhatsApp,
   leerCarrito,
   quitarDelCarrito,
+  vaciarCarrito,
 } from '../../utils/carrito.js';
 import './Carrito.css';
 
@@ -94,6 +95,20 @@ function Carrito() {
     setItems(quitarDelCarrito(idProducto));
   }
 
+  // No hay base de datos de pedidos: el pedido se cierra por WhatsApp. Al
+  // abrir el chat con el pedido escrito, el carrito se vacía para la próxima
+  // compra; se guarda el link por si WhatsApp no llegó a abrirse.
+  const [linkEnviado, setLinkEnviado] = useState(null);
+
+  function comprarPorWhatsApp(evento) {
+    evento.preventDefault();
+    const link = construirLinkWhatsApp(items);
+    window.open(link, '_blank', 'noopener,noreferrer');
+    vaciarCarrito();
+    setItems([]);
+    setLinkEnviado(link);
+  }
+
   const total = calcularTotal(items);
 
   return (
@@ -104,12 +119,26 @@ function Carrito() {
         <div className="carrito">
           <header className="carrito__header">
             <Link to={RUTAS.catalogo} className="carrito__volver">
+              <IconArrowRight size={16} />
               Seguir comprando
             </Link>
             <h1>Tu carrito</h1>
           </header>
 
-          {items.length === 0 ? (
+          {linkEnviado ? (
+            <div className="carrito-enviado">
+              <img className="carrito-enviado__icono" src="/img/whatsapp.webp" alt="" />
+              <h2>¡Tu pedido está listo!</h2>
+              <p>Te abrimos WhatsApp con tu pedido escrito. Solo dale «Enviar» y te atenderemos por el chat.</p>
+              <Link to={RUTAS.catalogo} className="carrito-vacio__boton">
+                Volver a la tienda
+                <IconArrowRight size={16} />
+              </Link>
+              <a className="carrito-enviado__otra-vez" href={linkEnviado} target="_blank" rel="noopener noreferrer">
+                ¿No se abrió WhatsApp? Ábrelo de nuevo
+              </a>
+            </div>
+          ) : items.length === 0 ? (
             <div className="carrito-vacio">
               <div className="carrito-vacio__icono">
                 <IconBox size={40} />
@@ -148,12 +177,13 @@ function Carrito() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="carrito-resumen__boton"
+                  onClick={comprarPorWhatsApp}
                 >
                   <img src="/img/whatsapp.webp" alt="" />
                   Comprar por WhatsApp
                 </a>
                 <p className="carrito-resumen__nota">
-                  Te redirige a WhatsApp con tu pedido ya escrito, listo para enviar.
+                  Te redirige a WhatsApp con tu pedido ya escrito, listo para enviar. Luego el carrito se vacía.
                 </p>
               </aside>
             </div>

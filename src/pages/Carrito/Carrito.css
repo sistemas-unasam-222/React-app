@@ -35,21 +35,73 @@
 }
 
 .carrito__header h1 {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 600;
   letter-spacing: -0.8px;
   margin: 0;
 }
 
+/* Botón para volver a la tienda: mismo estilo que "Escríbenos por WhatsApp"
+   para que se note */
 .carrito__volver {
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  background: var(--shop-grad-principal);
+  color: #fff;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--shop-muted);
   text-decoration: none;
+  box-shadow: 0 4px 18px var(--shop-violet-shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
 .carrito__volver:hover {
-  color: var(--shop-ink);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px var(--shop-violet-shadow);
+}
+
+/* La flecha apunta hacia atrás */
+.carrito__volver svg {
+  transform: rotate(180deg);
+}
+
+/* Después de pedir por WhatsApp: el carrito ya se vació */
+.carrito-enviado {
+  max-width: 520px;
+  margin: 24px auto 0;
+  padding: 32px 24px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  text-align: center;
+}
+
+.carrito-enviado__icono {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+}
+
+.carrito-enviado h2 {
+  margin: 0 0 6px;
+  font-size: 1.375rem;
+}
+
+.carrito-enviado p {
+  margin: 0 0 18px;
+  color: var(--shop-muted);
+  font-size: 0.875rem;
+}
+
+.carrito-enviado__otra-vez {
+  display: block;
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: var(--shop-muted);
 }
 
 .carrito__contenido {
@@ -105,13 +157,13 @@
 }
 
 .carrito-item__nombre {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   margin: 0 0 2px;
 }
 
 .carrito-item__categoria {
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--shop-muted);
   margin: 0;
 }
@@ -139,14 +191,14 @@
 }
 
 .carrito-item__cantidad span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   min-width: 14px;
   text-align: center;
 }
 
 .carrito-item__precio {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   margin: 0;
   white-space: nowrap;
@@ -181,7 +233,7 @@
 }
 
 .carrito-resumen h2 {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   margin: 0 0 16px;
 }
@@ -189,7 +241,7 @@
 .carrito-resumen__fila {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--shop-muted);
   margin-bottom: 10px;
 }
@@ -197,7 +249,7 @@
 .carrito-resumen__fila--total {
   color: var(--shop-ink);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 1rem;
   padding-top: 10px;
   border-top: 1px solid var(--shop-border);
 }
@@ -211,7 +263,7 @@
   background: #25d366;
   color: #fff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   display: flex;
@@ -234,7 +286,7 @@
 }
 
 .carrito-resumen__nota {
-  font-size: 11px;
+  font-size: 0.8125rem;
   color: var(--shop-muted);
   text-align: center;
   margin: 10px 0 0;
@@ -272,7 +324,7 @@
   color: #fff;
   text-decoration: none;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 10px 20px;
   border-radius: 9999px;
   box-shadow: 0 4px 24px var(--shop-violet-shadow);

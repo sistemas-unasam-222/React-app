@@ -21,7 +21,7 @@
 .inicio__cabecera h1 {
   margin: 0;
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  font-size: 26px;
+  font-size: 1.625rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ini-texto);
@@ -29,14 +29,14 @@
 
 .inicio__cabecera p {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ini-claro);
 }
 
 .inicio__seccion {
   margin: 0 0 14px;
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--ini-texto);
 }
@@ -99,13 +99,13 @@
 }
 
 .inicio__accion-texto strong {
-  font-size: 14.5px;
+  font-size: 0.9063rem;
   font-weight: 700;
   color: var(--ini-texto);
 }
 
 .inicio__accion-texto small {
-  font-size: 12.5px;
+  font-size: 0.8125rem;
   color: var(--ini-claro);
 }
 
@@ -156,13 +156,13 @@
   margin: 0 0 6px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--ini-borde);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--ini-texto);
 }
 
 .inicio__pill {
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ini-azul);
   background: #dbeafe;
@@ -188,13 +188,13 @@
 }
 
 .inicio__datos dt {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ini-claro);
 }
 
 .inicio__datos dd {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--ini-texto);
   text-align: right;
@@ -208,7 +208,7 @@
   display: inline-block;
   padding: 3px 12px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -232,7 +232,7 @@
 
 .inicio__sin-turno p {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ini-claro);
 }
 
@@ -243,7 +243,7 @@
   background: var(--ini-oscuro);
   color: #fff;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -259,13 +259,13 @@
 .inicio__tabla {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .inicio__tabla th {
   text-align: left;
   padding: 12px 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ini-claro);
   border-bottom: 1px solid var(--ini-borde);
@@ -292,7 +292,7 @@
 .inicio__vacio {
   padding: 24px 10px !important;
   text-align: center;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   color: #94a3b8 !important;
 }
 
@@ -334,7 +334,7 @@
   background: #fff;
   border: 1px solid #fecaca;
   color: #b91c1c;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -452,7 +452,7 @@
 }
 
 .inicio__destacado {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 /* ---------- Responsive ---------- */

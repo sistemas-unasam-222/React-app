@@ -2,6 +2,14 @@
   box-sizing: border-box;
 }
 
+/* Tamaño de letra base: todos los textos están en rem (1rem = este tamaño),
+   así que cambiando solo este valor se agranda o achica todo el sistema.
+   Crece un poco con el ancho de la pantalla: 16px en celulares y laptops
+   pequeñas, hasta 18px en pantallas Full HD o más grandes. */
+html {
+  font-size: clamp(16px, 0.35vw + 12px, 18px);
+}
+
 html,
 body,
 #root {
@@ -33,4 +41,14 @@ button {
 
 input {
   font-family: inherit;
+}
+
+/* Los navegadores no heredan el tamaño en los campos de formulario (los dejan
+   en ~13px fijos): se ponen en rem para que crezcan con el resto */
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+  font-size: 0.875rem;
 }

@@ -15,7 +15,7 @@
 
 .cuadre__bloque h3 {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -29,7 +29,7 @@
   gap: 12px;
   padding: 6px 0;
   border-bottom: 1px dashed var(--crud-borde);
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   color: var(--crud-texto-medio);
 }
 
@@ -39,7 +39,7 @@
 
 .cuadre__fila small {
   display: block;
-  font-size: 11.5px;
+  font-size: 0.8125rem;
   color: var(--crud-texto-claro);
 }
 
@@ -61,6 +61,6 @@
 
 .cuadre__nota {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: var(--crud-ambar);
 }

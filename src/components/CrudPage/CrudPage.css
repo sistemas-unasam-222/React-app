@@ -22,7 +22,7 @@
 
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   color: var(--crud-texto-medio);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* ========== CABECERA ========== */
@@ -49,7 +49,7 @@
 
 .crud__cabecera h1 {
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 800;
   color: var(--crud-texto);
   letter-spacing: -0.4px;
@@ -57,7 +57,7 @@
 
 .crud__cabecera p {
   color: var(--crud-texto-claro);
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   margin-top: 2px;
 }
 
@@ -104,14 +104,14 @@
 }
 
 .crud__tarjeta-valor {
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   color: var(--crud-texto);
   line-height: 1.1;
 }
 
 .crud__tarjeta-label {
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--crud-texto-claro);
 }
@@ -134,7 +134,7 @@
 .crud__titulo-form {
   font-family: "Plus Jakarta Sans", "Inter", sans-serif;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 0.9375rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--crud-azul);
@@ -152,7 +152,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--crud-texto-medio);
   letter-spacing: 0.01em;
@@ -193,7 +193,7 @@
 
 .crud__error {
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--crud-rojo);
   background: var(--crud-rojo-suave);
@@ -215,7 +215,7 @@
   gap: 6px;
   padding: 10px 20px;
   border-radius: 9px;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 600;
   font-family: inherit;
   border: 1px solid transparent;
@@ -250,15 +250,17 @@
 }
 
 /* ========== BÚSQUEDA ========== */
+/* En pantallas angostas los botones bajan a otra línea en vez de ensanchar la página */
 .crud__busqueda {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
 .crud__busqueda-wrap {
   position: relative;
-  flex: 1;
+  flex: 1 1 220px;
   display: flex;
   align-items: center;
 }
@@ -286,7 +288,7 @@
 }
 
 .crud__contador {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--crud-texto-claro);
   white-space: nowrap;
   background: var(--crud-fondo);
@@ -296,9 +298,11 @@
 }
 
 /* ========== TABLA ========== */
+/* La tabla ocupa el alto disponible de la pantalla (descontando encabezado,
+   tarjetas y buscador), con un mínimo de 420px en pantallas bajas */
 .crud__tabla-wrap {
   overflow-x: auto;
-  max-height: 420px;
+  max-height: max(420px, calc(100vh - 340px));
   overflow-y: auto;
 }
 
@@ -314,7 +318,7 @@
   z-index: 2;
   background: var(--crud-azul-suave);
   color: #1e3a8a;
-  font-size: 0.68rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -350,7 +354,7 @@
   border: 1px solid var(--crud-borde);
   background: #fff;
   color: var(--crud-azul);
-  font-size: 12px;
+  font-size: 0.8125rem;
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 7px;
@@ -368,7 +372,7 @@
   align-items: center;
   padding: 3px 10px;
   border-radius: 20px;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -426,7 +430,7 @@
   border-radius: 7px;
   padding: 4px 12px;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 

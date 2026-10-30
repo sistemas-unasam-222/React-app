@@ -68,6 +68,11 @@ export function quitarDelCarrito(idProducto) {
   return items;
 }
 
+// Deja el carrito vacío (después de enviar el pedido por WhatsApp)
+export function vaciarCarrito() {
+  guardarCarrito([]);
+}
+
 export function contarItems(items) {
   return items.reduce((total, item) => total + item.cantidad, 0);
 }
