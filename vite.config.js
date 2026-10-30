@@ -12,7 +12,7 @@ export default defineConfig({
     // Las llamadas a /api se reenvían al backend de Spring. Para el navegador
     // todo es el mismo origen, así que en desarrollo no hay CORS ni preflight.
     proxy: {
-      '/api': 'https://spring-app-production-baa8.up.railway.app',
+      '/api': 'http://localhost:8080',
     },
   },
 })

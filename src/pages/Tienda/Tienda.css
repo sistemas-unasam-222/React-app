@@ -1037,6 +1037,21 @@
   color: var(--cat-color, var(--shop-violet));
 }
 
+/* Franja del color de la categoría arriba de cada sección: marca dónde
+   empieza otra categoría al bajar por la tienda */
+.shop-section::before {
+  content: "";
+  display: block;
+  height: 4px;
+  margin-bottom: 18px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    var(--cat-color, var(--shop-violet)),
+    color-mix(in srgb, var(--cat-color, var(--shop-violet)) 15%, transparent)
+  );
+}
+
 /* Tarjeta: al pasar el mouse, un brillo del color violeta */
 .shop-card:hover {
   box-shadow: 0 14px 28px -10px rgba(99, 102, 241, 0.45), rgba(0, 0, 0, 0.08) 0px 2px 6px;

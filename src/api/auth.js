@@ -8,3 +8,9 @@ export async function iniciarSesion(usuario, passwd) {
   guardarSesion(data);
   return data;
 }
+
+// Comprueba con el backend que el token guardado siga sirviendo. Si no (401),
+// el interceptor de axios cierra la sesión y lleva al login.
+export async function verificarSesion() {
+  await api.get('/auth/sesion');
+}

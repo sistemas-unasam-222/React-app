@@ -90,8 +90,8 @@ const NAV_ITEMS = [
     children: [{ label: 'Datos del negocio', to: RUTAS.negocio }],
   },
   // Lleva al catálogo público (la tienda) para ver los productos tal como
-  // los ven los clientes.
-  { label: 'Catálogo', to: RUTAS.catalogo, icon: IconTag, color: '#5433eb', roles: TODOS },
+  // los ven los clientes. Se abre en otra pestaña para no salir del panel.
+  { label: 'Catálogo', to: RUTAS.catalogo, icon: IconTag, color: '#5433eb', roles: TODOS, nuevaPestana: true },
 ];
 
 function Sidebar({ role, collapsed = false, onLogout }) {
@@ -122,7 +122,7 @@ function Sidebar({ role, collapsed = false, onLogout }) {
 
       <nav className="sidebar__nav">
         <ul>
-          {items.map(({ label, to, icon: ItemIcon, color, children }) => {
+          {items.map(({ label, to, icon: ItemIcon, color, children, nuevaPestana }) => {
             const grupoActivo = children?.some((hijo) => pathname.startsWith(hijo.to));
             const grupoAbierto = abierto === label;
 
@@ -170,6 +170,9 @@ function Sidebar({ role, collapsed = false, onLogout }) {
                 <NavLink
                   to={to}
                   end={to === RUTAS.inicio || to === RUTAS.catalogo}
+                  target={nuevaPestana ? '_blank' : undefined}
+                  rel={nuevaPestana ? 'noopener noreferrer' : undefined}
+                  title={nuevaPestana ? `${label} (se abre en otra pestaña)` : undefined}
                   className={({ isActive }) => `sidebar__item ${isActive ? 'sidebar__item--active' : ''}`}
                 >
                   <span className="sidebar__item-icon" style={{ background: color }}>

@@ -28,7 +28,8 @@ import './Tienda.css';
 // categoría que no está aquí, se muestra con el ícono/color genérico.
 const ESTILO_CATEGORIAS = {
   Audio: { icono: IconParlante, color: '#5433eb' },
-  Accesorios: { icono: IconBox, color: '#9333ea' },
+  // Rosado y no violeta: así su franja no se confunde con la de Audio
+  Accesorios: { icono: IconBox, color: '#db2777' },
   'Carga eléctrica': { icono: IconCargador, color: '#e8663c' },
   Conectividad: { icono: IconCable, color: '#3b82c4' },
   'Imagen y video': { icono: IconCamara, color: '#1c9c6e' },
