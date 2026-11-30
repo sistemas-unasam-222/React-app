@@ -2,6 +2,33 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Despliegue en Railway (Docker)
+
+El frontend se empaqueta en una imagen Docker multi-stage (Node 22 → Nginx) y se sirve como SPA.
+
+### Variables de entorno
+
+| Variable        | Dónde se define        | Descripción                                              |
+|-----------------|------------------------|----------------------------------------------------------|
+| `VITE_API_URL`  | Build-time (Railway)   | URL base del backend, ej: `https://mi-backend.up.railway.app/api` |
+
+> `VITE_API_URL` se inyecta **en tiempo de build** (Vite la reemplaza en el bundle). Si cambia, hay que redeployar.
+
+### Pasos en Railway
+
+1. Crear un nuevo proyecto → **Deploy from GitHub repo** → seleccionar este repo.
+2. Railway detecta `railway.json` y usa el `Dockerfile`.
+3. En **Variables**, agregar `VITE_API_URL` con la URL pública del backend.
+4. En **Settings → Networking**, generar un dominio público.
+5. Deploy.
+
+### Build local de la imagen
+
+```bash
+docker build --build-arg VITE_API_URL=http://localhost:8080/api -t frontend .
+docker run --rm -p 8080:80 frontend
+```
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
