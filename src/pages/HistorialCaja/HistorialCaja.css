@@ -30,6 +30,26 @@
   color: var(--crud-texto-medio);
 }
 
+/* Ventas anuladas después de cerrar el turno (el cierre no se modifica) */
+.historial-caja__anulada-despues {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--crud-ambar);
+  white-space: nowrap;
+}
+
+.historial-caja__aviso {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border-left: 4px solid var(--crud-ambar);
+  background: var(--crud-ambar-suave);
+  font-size: 0.8125rem;
+  color: var(--crud-texto);
+}
+
 .historial-caja__justificacion {
   margin: 0 0 14px;
   padding: 10px 14px;

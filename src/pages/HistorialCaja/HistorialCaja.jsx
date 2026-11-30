@@ -237,6 +237,11 @@ function HistorialCaja() {
                     <td>{formatearSoles(c.montoContado)}</td>
                     <td>
                       <BadgeDiferencia diferencia={c.diferencia} />
+                      {c.anuladasDespuesDelCierre > 0 && (
+                        <small className="historial-caja__anulada-despues" title="Venta anulada después de cerrar el turno">
+                          {c.anuladasDespuesDelCierre} anulada(s) después
+                        </small>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -269,6 +274,13 @@ function HistorialCaja() {
                 <strong>Diferencia:</strong> <BadgeDiferencia diferencia={elegido.diferencia} />
               </span>
             </div>
+            {elegido.anuladasDespuesDelCierre > 0 && (
+              <p className="historial-caja__aviso">
+                <strong>Aviso:</strong> después de cerrar este turno se anularon {elegido.anuladasDespuesDelCierre}{' '}
+                venta(s) por {formatearSoles(elegido.montoAnuladoDespuesDelCierre)}. El cierre guardado (esperado, contado
+                y diferencia) no cambia; el cuadre de abajo ya no cuenta esas ventas.
+              </p>
+            )}
             {elegido.justificacion && (
               <p className="historial-caja__justificacion">
                 <strong>Justificación:</strong> {elegido.justificacion}

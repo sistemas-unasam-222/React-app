@@ -50,6 +50,8 @@ function formatearPrecio(precio) {
   return `S/ ${precio.toFixed(2)}`;
 }
 
+// El backend ya no envía productos deshabilitados (el estado en la base
+// incluso está escrito "Dehabilitado"); esto queda como respaldo.
 // Agrupa los productos visibles (no deshabilitados) por categoría,
 // respetando el orden de la lista de categorías recibida.
 function agruparPorCategoria(productos, categorias) {

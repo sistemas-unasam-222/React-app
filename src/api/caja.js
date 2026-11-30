@@ -68,6 +68,8 @@ export async function listarHistorialCaja({ desde, hasta }) {
     esperadoEnCaja: Number(t.esperadoEnCaja ?? 0),
     montoContado: Number(t.montoContado ?? 0),
     diferencia: Number(t.diferencia ?? 0),
+    anuladasDespuesDelCierre: Number(t.anuladasDespuesDelCierre ?? 0),
+    montoAnuladoDespuesDelCierre: Number(t.montoAnuladoDespuesDelCierre ?? 0),
   }));
 }
 
