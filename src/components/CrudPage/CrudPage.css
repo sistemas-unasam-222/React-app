@@ -366,6 +366,20 @@
   background: var(--crud-azul-suave);
 }
 
+/* Acción que quita acceso (ej: deshabilitar un usuario) */
+.crud__acciones .crud__accion--peligro {
+  color: var(--crud-rojo);
+}
+
+.crud__acciones .crud__accion--peligro:hover {
+  background: var(--crud-rojo-suave);
+}
+
+/* Fila de un registro deshabilitado: se ve apagada */
+.crud tbody tr.crud__fila--inactiva td:not(.crud__acciones) {
+  opacity: 0.55;
+}
+
 /* Badges reutilizables para columnas de estado/calidad */
 .crud__badge {
   display: inline-flex;

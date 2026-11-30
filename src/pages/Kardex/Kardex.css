@@ -1,0 +1,88 @@
+/* Buscador de producto por palabras, con la lista de coincidencias debajo */
+.kardex__buscador {
+  position: relative;
+  max-width: 640px;
+}
+
+/* Dentro del campo (columna) el buscador no debe estirarse en alto */
+.kardex__buscador .crud__busqueda-wrap {
+  flex: none;
+}
+
+/* La lista de coincidencias puede salir del panel sin que la recorte */
+.kardex__panel {
+  overflow: visible;
+}
+
+.kardex__sugerencias {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  max-height: 340px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--crud-borde);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+.kardex__sugerencias li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 0.875rem;
+  color: var(--crud-texto-medio);
+  cursor: pointer;
+}
+
+.kardex__sugerencias li + li {
+  border-top: 1px solid var(--crud-borde);
+}
+
+.kardex__sugerencias .kardex__sugerencia--activa {
+  background: var(--crud-azul-suave);
+}
+
+.kardex__codigo {
+  font-weight: 700;
+  color: var(--crud-azul-oscuro);
+}
+
+.kardex__nombre {
+  color: var(--crud-texto);
+}
+
+.kardex__stock {
+  font-size: 0.8125rem;
+  color: var(--crud-texto-claro);
+  white-space: nowrap;
+}
+
+.kardex__sugerencias .kardex__sin-resultados {
+  display: block;
+  cursor: default;
+  color: var(--crud-texto-claro);
+}
+
+/* Producto elegido, con botón para quitarlo y buscar otro */
+.kardex__elegido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--crud-azul-suave);
+  font-size: 0.9375rem;
+  color: var(--crud-texto);
+}
+
+.kardex__elegido small {
+  color: var(--crud-texto-medio);
+}

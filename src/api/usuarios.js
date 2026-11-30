@@ -17,6 +17,9 @@ export async function listarUsuarios(roles = []) {
     usuario: u.usuario,
     nombreCompleto: u.nombreCompleto,
     rol: u.rol,
+    // Usuarios creados antes del cambio no traen el dato: están habilitados
+    activo: u.activo !== false,
+    estado: u.activo === false ? 'Deshabilitado' : 'Habilitado',
     // El backend devuelve el nombre del rol: se busca su id para el selector
     idrol: roles.find((r) => r.label === u.rol)?.value ?? '',
   }));
@@ -29,6 +32,11 @@ export async function crearUsuario(formulario) {
     passwd: formulario.contrasena,
     idrol: Number(formulario.idrol),
   });
+}
+
+// Deshabilitar (ya no trabaja aquí) o volver a habilitar. No se borra nada.
+export async function cambiarEstadoUsuario(id, activo) {
+  await api.patch(`/usuarios/${id}/estado`, { activo });
 }
 
 // Solo se cambian el rol y, si se escribe, la contraseña

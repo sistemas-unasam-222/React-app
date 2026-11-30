@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconLock, IconCheck, IconUser } from '../../components/icons/icons.jsx';
-import { actualizarUsuario, crearUsuario, listarRoles, listarUsuarios } from '../../api/usuarios.js';
+import {
+  actualizarUsuario,
+  cambiarEstadoUsuario,
+  crearUsuario,
+  listarRoles,
+  listarUsuarios,
+} from '../../api/usuarios.js';
 import { listarColaboradoresOpciones } from '../../api/caja.js';
+import { mensajeDeError } from '../../api/errores.js';
+import { obtenerSesion } from '../../auth/sesion.js';
 
 const VALORES_VACIOS = { idtercero: '', usuario: '', idrol: '', contrasena: '', confirmarContrasena: '' };
 
@@ -18,6 +26,42 @@ function validarUsuario(f, editando) {
   if (f.contrasena && f.contrasena.length < 6) return 'La contraseña debe tener al menos 6 caracteres.';
   if (f.contrasena !== f.confirmarContrasena) return 'Las contraseñas no coinciden.';
   return null;
+}
+
+// Deshabilitar a quien ya no trabaja aquí (no puede entrar y sus sesiones
+// abiertas se cierran) o volver a habilitarlo. Nada se borra: su historial
+// de ventas y caja se conserva. Uno no puede deshabilitarse a sí mismo.
+function BotonEstado({ fila, recargar, esUnoMismo }) {
+  const [guardando, setGuardando] = useState(false);
+  if (esUnoMismo) return null;
+
+  async function cambiar() {
+    const accion = fila.activo ? 'deshabilitar' : 'habilitar';
+    const aviso = fila.activo
+      ? `¿Deshabilitar a ${fila.usuario}? Ya no podrá iniciar sesión y, si está conectado, su sesión se cerrará. Su historial se conserva y lo puedes volver a habilitar.`
+      : `¿Habilitar de nuevo a ${fila.usuario}? Podrá iniciar sesión otra vez.`;
+    if (!window.confirm(aviso)) return;
+    setGuardando(true);
+    try {
+      await cambiarEstadoUsuario(fila.id, !fila.activo);
+      await recargar();
+    } catch (error) {
+      window.alert(mensajeDeError(error, `No se pudo ${accion} el usuario.`));
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={fila.activo ? 'crud__accion--peligro' : undefined}
+      onClick={cambiar}
+      disabled={guardando}
+    >
+      {guardando ? '…' : fila.activo ? 'Deshabilitar' : 'Habilitar'}
+    </button>
+  );
 }
 
 // Usuarios con acceso al panel, conectados al backend (/api/usuarios). Cada
@@ -64,14 +108,31 @@ function Usuarios() {
             </span>
           ),
         },
+        {
+          key: 'estado',
+          label: 'Estado',
+          render: (fila) => (
+            <span className={`crud__badge ${fila.activo ? 'crud__badge--verde' : 'crud__badge--rojo'}`}>{fila.estado}</span>
+          ),
+        },
       ]}
+      esFilaInactiva={(fila) => !fila.activo}
+      accionesFila={(fila, recargar) => (
+        <BotonEstado fila={fila} recargar={recargar} esUnoMismo={fila.id === obtenerSesion()?.idtercero} />
+      )}
       calcularEstadisticas={(datos) => [
-        { icon: IconCheck, color: '#2563eb', value: datos.length, label: 'Total usuarios' },
+        { icon: IconCheck, color: '#2563eb', value: datos.filter((d) => d.activo).length, label: 'Habilitados' },
         {
           icon: IconUser,
           color: '#15803d',
-          value: datos.filter((d) => /due/i.test(d.rol)).length,
+          value: datos.filter((d) => d.activo && /due/i.test(d.rol)).length,
           label: 'Con rol Dueño',
+        },
+        {
+          icon: IconLock,
+          color: '#b91c1c',
+          value: datos.filter((d) => !d.activo).length,
+          label: 'Deshabilitados',
         },
       ]}
     />

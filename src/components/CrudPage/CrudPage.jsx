@@ -88,6 +88,10 @@ function CrudPage({
   actualizar,
   // Botones propios de una página junto a "Nuevo". Recibe { datos, recargar }.
   accionesExtra,
+  // Botones propios de cada fila junto a "Editar". Recibe (fila, recargar).
+  accionesFila,
+  // (fila) => true para mostrar la fila apagada (ej: usuario deshabilitado)
+  esFilaInactiva,
 }) {
   // "Nuevo" y "Editar" solo aparecen si la API los ofrece
   const puedeEditar = typeof actualizar === 'function';
@@ -328,7 +332,17 @@ function CrudPage({
                 </tr>
               ) : (
                 datosFiltrados.map((fila) => (
-                  <tr key={fila.id} className={formAbierto && editandoId === fila.id ? 'crud__fila--editando' : undefined}>
+                  <tr
+                    key={fila.id}
+                    className={
+                      [
+                        formAbierto && editandoId === fila.id && 'crud__fila--editando',
+                        esFilaInactiva?.(fila) && 'crud__fila--inactiva',
+                      ]
+                        .filter(Boolean)
+                        .join(' ') || undefined
+                    }
+                  >
                     {columnas.map((col) => (
                       <td key={col.key}>{col.render ? col.render(fila) : fila[col.key]}</td>
                     ))}
@@ -338,6 +352,7 @@ function CrudPage({
                           Editar
                         </button>
                       )}
+                      {accionesFila?.(fila, recargar)}
                     </td>
                   </tr>
                 ))

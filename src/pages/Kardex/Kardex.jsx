@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { PageHeader, StatCard } from '../../components/CrudPage/CrudPage.jsx';
-import { IconClipboard, IconBox, IconArrowRight, IconAlertTriangle } from '../../components/icons/icons.jsx';
+import { IconClipboard, IconBox, IconArrowRight, IconAlertTriangle, IconSearch } from '../../components/icons/icons.jsx';
 import { listarProductosAdmin } from '../../api/productos.js';
 import { kardexDeProducto, registrarAjuste } from '../../api/inventario.js';
 import { mensajeDeError } from '../../api/errores.js';
+import { coincideBusqueda } from '../../utils/busqueda.js';
+import './Kardex.css';
+
+const MAX_SUGERENCIAS = 8;
 
 // Nombre y color de cada tipo de movimiento del kardex
 const TIPOS = {
@@ -41,6 +45,38 @@ function Kardex() {
   }, []);
 
   const producto = productos.find((p) => p.idproducto === idProducto);
+
+  // Buscador por palabras (como en las demás páginas): código, nombre o
+  // categoría, sin importar tildes ni el orden de las palabras
+  const [busqueda, setBusqueda] = useState('');
+  const [resaltado, setResaltado] = useState(0);
+  const [listaAbierta, setListaAbierta] = useState(false);
+  const sugerencias = busqueda.trim()
+    ? productos
+        .filter((p) => coincideBusqueda(`${p.idproducto} ${p.nombre} ${p.categoria ?? ''}`, busqueda))
+        .slice(0, MAX_SUGERENCIAS)
+    : [];
+
+  function elegirSugerencia(p) {
+    setBusqueda('');
+    setListaAbierta(false);
+    elegirProducto(p.idproducto);
+  }
+
+  function teclaBuscador(evento) {
+    if (evento.key === 'ArrowDown') {
+      evento.preventDefault();
+      setResaltado((i) => Math.min(i + 1, sugerencias.length - 1));
+    } else if (evento.key === 'ArrowUp') {
+      evento.preventDefault();
+      setResaltado((i) => Math.max(i - 1, 0));
+    } else if (evento.key === 'Enter' && sugerencias[resaltado]) {
+      evento.preventDefault();
+      elegirSugerencia(sugerencias[resaltado]);
+    } else if (evento.key === 'Escape') {
+      setListaAbierta(false);
+    }
+  }
 
   async function cargarKardex(id) {
     setCargando(true);
@@ -96,21 +132,62 @@ function Kardex() {
     <div className="crud">
       <PageHeader icon={IconClipboard} color="#0f766e" title="Kardex" subtitle="Historial de entradas y salidas de stock" />
 
-      <div className="crud__main">
+      <div className="crud__main kardex__panel">
         <div className="crud__seccion">
-          <div className="crud__campos">
+          <div className="kardex__buscador">
             <label className="crud__campo">
-              Producto
-              <select value={idProducto} onChange={(e) => elegirProducto(e.target.value)}>
-                <option value="">Seleccione un producto…</option>
-                {productos.map((p) => (
-                  <option key={p.idproducto} value={p.idproducto}>
-                    {p.idproducto} — {p.nombre}
-                  </option>
-                ))}
-              </select>
+              Buscar producto
+              <div className="crud__busqueda-wrap">
+                <IconSearch size={16} />
+                <input
+                  type="text"
+                  value={busqueda}
+                  onChange={(e) => {
+                    setBusqueda(e.target.value);
+                    setResaltado(0);
+                    setListaAbierta(true);
+                  }}
+                  onFocus={() => setListaAbierta(true)}
+                  onBlur={() => setTimeout(() => setListaAbierta(false), 150)}
+                  onKeyDown={teclaBuscador}
+                  placeholder="Escribe el código o el nombre (ej: parlante jbl)"
+                  autoComplete="off"
+                />
+              </div>
             </label>
+            {listaAbierta && busqueda.trim() && (
+              <ul className="kardex__sugerencias">
+                {sugerencias.length === 0 ? (
+                  <li className="kardex__sin-resultados">No hay productos que coincidan.</li>
+                ) : (
+                  sugerencias.map((p, i) => (
+                    <li
+                      key={p.idproducto}
+                      className={i === resaltado ? 'kardex__sugerencia--activa' : undefined}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => elegirSugerencia(p)}
+                      onMouseEnter={() => setResaltado(i)}
+                    >
+                      <span className="kardex__codigo">{p.idproducto}</span>
+                      <span className="kardex__nombre">{p.nombre}</span>
+                      <span className="kardex__stock">Stock {p.stock}</span>
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
           </div>
+          {producto && (
+            <div className="kardex__elegido">
+              <span>
+                <strong>{producto.idproducto}</strong> — {producto.nombre}
+                {producto.categoria && <small> · {producto.categoria}</small>}
+              </span>
+              <button type="button" className="crud__btn crud__btn--cancelar" onClick={() => elegirProducto('')}>
+                Quitar
+              </button>
+            </div>
+          )}
           {error && <p className="crud__error">{error}</p>}
         </div>
       </div>
