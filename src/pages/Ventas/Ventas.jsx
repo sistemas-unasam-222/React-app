@@ -30,7 +30,7 @@ import {
   obtenerClienteVarios,
 } from '../../api/clientes.js';
 import { consultarDni, consultarRuc } from '../../api/consultas.js';
-import { DIRECCION_PREDETERMINADA } from '../../utils/clienteRapido.js';
+import { DIRECCION_PREDETERMINADA, SIN_DATO, esCelularGenerico } from '../../utils/clienteRapido.js';
 import { listarMetodosPago, listarSeries, listarTiposComprobante } from '../../api/catalogos.js';
 import { mensajeDeError } from '../../api/errores.js';
 import { RUTAS } from '../../rutas.js';
@@ -382,13 +382,19 @@ function RegistroRapido({ documento, onRegistrado, onCancelar }) {
               onChange={(e) => cambiar('celular', e.target.value.replace(/\D/g, ''))}
               onFocus={(e) => e.target.select()}
               maxLength={9}
-              placeholder="987654321"
+              placeholder={`${SIN_DATO} (ej: 987654321)`}
               inputMode="numeric"
             />
           </label>
           <label className="crud__campo">
             Correo <span className="pos-opcional">(opcional)</span>
-            <input type="email" value={datos.correo} onChange={(e) => cambiar('correo', e.target.value)} maxLength={120} />
+            <input
+              type="email"
+              value={datos.correo}
+              onChange={(e) => cambiar('correo', e.target.value)}
+              maxLength={120}
+              placeholder={SIN_DATO}
+            />
           </label>
           <label className="crud__campo pos-registro__ancho">
             Dirección <span className="pos-opcional">(opcional)</span>
@@ -526,7 +532,7 @@ function SelectorCliente({ esFactura, soloClienteVarios, clientes, cliente, onSe
           <strong>{esVarios ? 'Cliente varios' : nombreCliente(cliente)}</strong>
           <small>
             {cliente.numeroDoc.length === 11 ? 'RUC' : 'DNI'} {cliente.numeroDoc}
-            {!esVarios && cliente.celular ? ` · ${cliente.celular}` : ''}
+            {!esVarios && ` · Cel. ${esCelularGenerico(cliente.celular) ? SIN_DATO.toLowerCase() : cliente.celular}`}
           </small>
         </div>
         {soloClienteVarios ? (

@@ -1,7 +1,7 @@
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconUserCircle, IconUser, IconBriefcase } from '../../components/icons/icons.jsx';
 import { actualizarCliente, crearCliente, listarClientes } from '../../api/clientes.js';
-import { esCelularGenerico } from '../../utils/clienteRapido.js';
+import { DIRECCION_PREDETERMINADA, SIN_DATO, esCelularGenerico } from '../../utils/clienteRapido.js';
 
 const VALORES_VACIOS = {
   numeroDoc: '',
@@ -10,8 +10,17 @@ const VALORES_VACIOS = {
   apellidoMa: '',
   correo: '',
   celular: '',
-  direccion: '',
+  direccion: DIRECCION_PREDETERMINADA,
 };
+
+// Dato opcional que el cliente no dio: se muestra en gris, nunca en blanco
+function SinDato({ titulo }) {
+  return (
+    <span style={{ color: '#94a3b8', fontStyle: 'italic' }} title={titulo}>
+      {SIN_DATO}
+    </span>
+  );
+}
 
 // El documento define el tipo: DNI de 8 dígitos = persona natural, RUC de
 // 11 = empresa (en ese caso "Nombres" es la razón social y no hay apellidos).
@@ -63,15 +72,18 @@ function Clientes() {
           label: 'Celular',
           // Sin celular: vacío, o el genérico 999999999 de registros antiguos
           render: (fila) =>
-            esCelularGenerico(fila.celular) ? (
-              <span style={{ color: '#94a3b8', fontStyle: 'italic' }} title="Cliente registrado sin celular">
-                Sin celular
-              </span>
-            ) : (
-              fila.celular
-            ),
+            esCelularGenerico(fila.celular) ? <SinDato titulo="Cliente registrado sin celular" /> : fila.celular,
         },
-        { key: 'direccion', label: 'Dirección' },
+        {
+          key: 'correo',
+          label: 'Correo',
+          render: (fila) => fila.correo || <SinDato titulo="Cliente registrado sin correo" />,
+        },
+        {
+          key: 'direccion',
+          label: 'Dirección',
+          render: (fila) => fila.direccion || <SinDato titulo="Cliente registrado sin dirección" />,
+        },
         { key: 'categoria', label: 'Categoría' },
       ]}
       calcularEstadisticas={(datos) => [
