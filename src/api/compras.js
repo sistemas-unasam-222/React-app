@@ -1,7 +1,7 @@
 import api from './axios.js';
 
-// Compras a proveedores (GET/POST /api/compras). El backend calcula el IGV
-// (18% sobre el subtotal) y suma el stock de cada producto comprado.
+// Compras a proveedores (GET/POST /api/compras). Los precios ya incluyen IGV:
+// el backend separa la base y el IGV (18%) del total y suma el stock comprado.
 function adaptarCompra(dto) {
   return {
     codigo: dto.idcompra,

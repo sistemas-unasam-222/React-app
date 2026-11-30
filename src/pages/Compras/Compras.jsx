@@ -13,8 +13,8 @@ function formatearSoles(valor) {
 
 // Compras a proveedores conectadas al backend (GET/POST /api/compras): una
 // compra es una cabecera (proveedor + fecha) con varias líneas de detalle
-// (producto, cantidad, precio unitario). El backend calcula el IGV (18%) y
-// suma el stock de los productos comprados.
+// (producto, cantidad, precio unitario). Los precios ya incluyen IGV: el
+// backend separa la base y el IGV (18%) del total y suma el stock comprado.
 function Compras() {
   const [proveedores, setProveedores] = useState([]);
   const [productos, setProductos] = useState([]);
@@ -76,9 +76,11 @@ function Compras() {
     setItems((actual) => actual.filter((_, i) => i !== indice));
   }
 
-  const subtotal = items.reduce((s, i) => s + i.cantidad * i.precioUnitario, 0);
-  const igv = subtotal * 0.18;
-  const total = subtotal + igv;
+  // Los precios ya incluyen IGV (igual que en ventas): el total es la suma de
+  // las líneas y de ahí se separan la base y el IGV. Mismo cálculo que el backend.
+  const total = items.reduce((s, i) => s + Math.round(i.cantidad * i.precioUnitario * 100) / 100, 0);
+  const subtotal = Math.round((total / 1.18) * 100) / 100;
+  const igv = total - subtotal;
 
   async function manejarRegistrar() {
     if (!idProveedor || !fecha) {
@@ -211,8 +213,8 @@ function Compras() {
           )}
 
           <div className="compras__totales">
-            <span>Subtotal: {formatearSoles(subtotal)}</span>
-            <span>IGV (18%): {formatearSoles(igv)}</span>
+            <span>Op. gravada: {formatearSoles(subtotal)}</span>
+            <span>IGV (18%, incluido): {formatearSoles(igv)}</span>
             <strong>Total: {formatearSoles(total)}</strong>
           </div>
           {error && <p className="crud__error">{error}</p>}
