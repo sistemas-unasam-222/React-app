@@ -20,6 +20,61 @@
   max-width: 220px;
 }
 
+/* Periodo y, a su lado, los próximos contratos a vencer */
+.reportes__fila-filtro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.reportes__contratos-titulo {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--crud-texto);
+}
+
+.reportes__contratos-vacio {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--crud-texto-claro);
+}
+
+.reportes__contratos-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reportes__contratos-lista li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--crud-borde);
+  font-size: 0.875rem;
+}
+
+.reportes__contratos-lista small {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--crud-texto-claro);
+  font-weight: 400;
+}
+
+.reportes__contratos-dias {
+  text-align: right;
+  font-weight: 700;
+  color: var(--crud-ambar);
+  white-space: nowrap;
+}
+
+.reportes__contratos-dias--pronto {
+  color: var(--crud-rojo);
+}
+
 .reportes__graficos {
   display: grid;
   grid-template-columns: 1.4fr 1fr;

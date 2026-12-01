@@ -92,6 +92,8 @@ function CrudPage({
   accionesFila,
   // (fila) => true para mostrar la fila apagada (ej: usuario deshabilitado)
   esFilaInactiva,
+  // (fila) => false para ocultar "Editar" en esa fila (ej: el cargo Dueño)
+  filaEditable,
 }) {
   // "Nuevo" y "Editar" solo aparecen si la API los ofrece
   const puedeEditar = typeof actualizar === 'function';
@@ -127,8 +129,22 @@ function CrudPage({
 
   const estadisticas = calcularEstadisticas ? calcularEstadisticas(datos) : [];
 
+  // Un campo puede bloquearse siempre (disabled: true), solo al editar
+  // (bloqueadoAlEditar) o según los datos del formulario (disabled: función)
+  function campoBloqueado(campo) {
+    const editando = editandoId != null;
+    if (typeof campo.disabled === 'function') return campo.disabled(formulario, editando);
+    return Boolean(campo.disabled) || (campo.bloqueadoAlEditar && editando);
+  }
+
+  // Un campo puede completar otros al cambiar: alCambiar(valor, formulario)
+  // devuelve los demás valores (ej: al elegir el colaborador, su rol)
   function manejarCambio(nombre, valor) {
-    setFormulario((actual) => ({ ...actual, [nombre]: valor }));
+    const campo = campos.find((c) => c.name === nombre);
+    setFormulario((actual) => {
+      const nuevo = { ...actual, [nombre]: valor };
+      return campo?.alCambiar ? { ...nuevo, ...campo.alCambiar(valor, nuevo) } : nuevo;
+    });
   }
 
   // Desplaza lo justo para ver el formulario: si ya se ve completo no se
@@ -254,12 +270,14 @@ function CrudPage({
                       value={formulario[campo.name] ?? ''}
                       onChange={(e) => manejarCambio(campo.name, e.target.value)}
                       required={campo.required}
-                      disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
+                      disabled={campoBloqueado(campo)}
                     >
                       <option value="" disabled>
                         Seleccione…
                       </option>
-                      {opcionesNormalizadas(campo.options).map((opcion) => (
+                      {opcionesNormalizadas(
+                        typeof campo.options === 'function' ? campo.options(formulario) : campo.options
+                      ).map((opcion) => (
                         <option key={opcion.value} value={opcion.value}>
                           {opcion.label}
                         </option>
@@ -282,7 +300,7 @@ function CrudPage({
                       step={campo.type === 'number' ? campo.step || '0.01' : undefined}
                       min={campo.min}
                       maxLength={campo.maxLength}
-                      disabled={campo.disabled || (campo.bloqueadoAlEditar && editandoId != null)}
+                      disabled={campoBloqueado(campo)}
                     />
                   )}
                 </label>
@@ -347,7 +365,7 @@ function CrudPage({
                       <td key={col.key}>{col.render ? col.render(fila) : fila[col.key]}</td>
                     ))}
                     <td className="crud__acciones">
-                      {puedeEditar && (
+                      {puedeEditar && (filaEditable ? filaEditable(fila) : true) && (
                         <button type="button" onClick={() => manejarEditar(fila)}>
                           Editar
                         </button>

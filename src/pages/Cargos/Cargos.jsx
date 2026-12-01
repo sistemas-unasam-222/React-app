@@ -1,6 +1,7 @@
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconBriefcase, IconCheck } from '../../components/icons/icons.jsx';
 import { actualizarCargo, crearCargo, listarCargos } from '../../api/cargos.js';
+import { normalizar } from '../../utils/busqueda.js';
 
 function validarCargo(f) {
   if (!f.nombre.trim()) return 'El nombre del cargo es obligatorio.';
@@ -26,6 +27,8 @@ function Cargos() {
         { name: 'nombre', label: 'Nombre del Cargo', placeholder: 'Ej: Cajero', required: true, maxLength: 45 },
       ]}
       valoresVacios={{ nombre: '' }}
+      // El cargo del dueño del negocio es fijo (el backend tampoco lo deja editar)
+      filaEditable={(fila) => normalizar(fila.nombre) !== 'dueno'}
       columnas={[
         { key: 'id', label: 'Código' },
         { key: 'nombre', label: 'Cargo Laboral' },

@@ -19,7 +19,9 @@ export async function listarUsuarios(roles = []) {
     rol: u.rol,
     // Usuarios creados antes del cambio no traen el dato: están habilitados
     activo: u.activo !== false,
-    estado: u.activo === false ? 'Deshabilitado' : 'Habilitado',
+    // Habilitado, Deshabilitado (a mano) o el estado de su contrato
+    // (Finalizado, Despedido, Renunciado, Sin contrato)
+    estado: u.estadoAcceso ?? (u.activo === false ? 'Deshabilitado' : 'Habilitado'),
     // El backend devuelve el nombre del rol: se busca su id para el selector
     idrol: roles.find((r) => r.label === u.rol)?.value ?? '',
   }));
@@ -30,7 +32,7 @@ export async function crearUsuario(formulario) {
     idtercero: Number(formulario.idtercero),
     usuario: formulario.usuario.trim(),
     passwd: formulario.contrasena,
-    idrol: Number(formulario.idrol),
+    // El backend toma el rol del cargo del colaborador
   });
 }
 
@@ -39,10 +41,8 @@ export async function cambiarEstadoUsuario(id, activo) {
   await api.patch(`/usuarios/${id}/estado`, { activo });
 }
 
-// Solo se cambian el rol y, si se escribe, la contraseña
+// Solo se cambia la contraseña (el rol sale del cargo en Colaboradores)
 export async function actualizarUsuario(id, formulario) {
-  await api.patch(`/usuarios/${id}`, {
-    idrol: Number(formulario.idrol),
-    ...(formulario.contrasena ? { passwd: formulario.contrasena } : {}),
-  });
+  if (!formulario.contrasena) return;
+  await api.patch(`/usuarios/${id}`, { passwd: formulario.contrasena });
 }

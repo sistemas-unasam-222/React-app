@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import CrudPage from '../../components/CrudPage/CrudPage.jsx';
 import { IconUserGroup, IconCheck, IconUser } from '../../components/icons/icons.jsx';
 import {
+  ESTADO_AUTOMATICO,
   actualizarColaborador,
   crearColaborador,
+  esBaja,
   listarColaboradores,
 } from '../../api/colaboradores.js';
 import { listarCargosOpciones, listarEstadosContrato } from '../../api/catalogos.js';
@@ -19,9 +21,15 @@ const VALORES_VACIOS = {
   fechaIngreso: '',
   fechaFin: '',
   idCargo: '',
-  idEstadoContrato: '',
+  idEstadoContrato: ESTADO_AUTOMATICO,
   idContrato: null,
 };
+
+function claseEstadoContrato(estado) {
+  if (/^activo/i.test(estado)) return 'crud__badge--verde';
+  if (esBaja(estado)) return 'crud__badge--rojo';
+  return 'crud__badge--ambar';
+}
 
 function validarColaborador(f, editando) {
   if (!editando && !/^\d{8}$/.test(f.dni.trim())) return 'El DNI debe tener 8 dígitos.';
@@ -33,7 +41,7 @@ function validarColaborador(f, editando) {
   if (!f.fechaIngreso) return 'La fecha de ingreso es obligatoria.';
   if (!f.fechaFin) return 'La fecha de fin de contrato es obligatoria.';
   if (f.fechaFin < f.fechaIngreso) return 'La fecha de fin no puede ser anterior a la de ingreso.';
-  if (!f.idCargo || !f.idEstadoContrato) return 'Selecciona cargo y estado del contrato.';
+  if (!f.idCargo) return 'Selecciona el cargo laboral.';
   return null;
 }
 
@@ -70,7 +78,17 @@ function Colaboradores() {
         { name: 'fechaIngreso', label: 'Fecha de Ingreso', type: 'date', required: true },
         { name: 'fechaFin', label: 'Fin de Contrato', type: 'date', required: true },
         { name: 'idCargo', label: 'Cargo Laboral', type: 'select', options: cargos, required: true },
-        { name: 'idEstadoContrato', label: 'Estado del Contrato', type: 'select', options: estados, required: true },
+        {
+          name: 'idEstadoContrato',
+          label: 'Estado del Contrato',
+          type: 'select',
+          // Activo / Finalizado salen de las fechas; a mano solo Despedido o
+          // Renunciado (cierran el contrato con la fecha de hoy)
+          options: [
+            { value: ESTADO_AUTOMATICO, label: 'Según las fechas (Activo / Finalizado)' },
+            ...estados.filter((e) => esBaja(e.label)),
+          ],
+        },
       ]}
       valoresVacios={VALORES_VACIOS}
       columnas={[
@@ -83,7 +101,12 @@ function Colaboradores() {
         { key: 'celular', label: 'Celular' },
         { key: 'fechaIngreso', label: 'Ingreso' },
         { key: 'cargo', label: 'Cargo' },
-        { key: 'estado', label: 'Estado' },
+        {
+          key: 'estado',
+          label: 'Estado',
+          render: (fila) =>
+            fila.estado ? <span className={`crud__badge ${claseEstadoContrato(fila.estado)}`}>{fila.estado}</span> : '—',
+        },
       ]}
       calcularEstadisticas={(datos) => [
         { icon: IconCheck, color: '#2563eb', value: datos.length, label: 'Total colaboradores' },

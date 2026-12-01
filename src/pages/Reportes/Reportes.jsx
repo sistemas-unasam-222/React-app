@@ -4,6 +4,11 @@ import { IconBarChart, IconCash, IconBox, IconAlertTriangle } from '../../compon
 import { claseBadgeEstado } from '../../utils/badges.js';
 import { obtenerDatosReporte } from '../../api/reportes.js';
 import { mensajeDeError } from '../../api/errores.js';
+import { listarContratosPorVencer } from '../../api/colaboradores.js';
+
+// Aviso de contratos: los que vencen en los próximos días (máximo unos pocos)
+const DIAS_AVISO_CONTRATO = 15;
+const MAX_CONTRATOS_AVISO = 5;
 import './Reportes.css';
 
 function formatearSoles(valor) {
@@ -35,6 +40,13 @@ function Reportes() {
   const [datos, setDatos] = useState({ ventas: [], productos: [] });
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+
+  const [porVencer, setPorVencer] = useState([]);
+  useEffect(() => {
+    listarContratosPorVencer(DIAS_AVISO_CONTRATO)
+      .then(setPorVencer)
+      .catch(() => setPorVencer([]));
+  }, []);
 
   useEffect(() => {
     obtenerDatosReporte()
@@ -98,6 +110,7 @@ function Reportes() {
         </div>
       )}
 
+      <div className="reportes__fila-filtro">
       <div className="crud__main reportes__filtro">
         <div className="crud__seccion">
           <label className="crud__campo reportes__campo-periodo">
@@ -122,6 +135,35 @@ function Reportes() {
             </>
           )}
         </div>
+      </div>
+
+      {/* Próximos contratos a vencer: solo los de los próximos días, no todo el personal */}
+      <div className="crud__main reportes__filtro reportes__contratos">
+        <div className="crud__seccion">
+          <h3 className="reportes__contratos-titulo">Próximos contratos a vencer</h3>
+          {porVencer.length === 0 ? (
+            <p className="reportes__contratos-vacio">Ningún contrato vence en los próximos {DIAS_AVISO_CONTRATO} días.</p>
+          ) : (
+            <ul className="reportes__contratos-lista">
+              {porVencer.slice(0, MAX_CONTRATOS_AVISO).map((c) => (
+                <li key={c.idcontrato}>
+                  <span>
+                    <strong>{c.nombreColaborador}</strong>
+                    <small>{c.cargo}</small>
+                  </span>
+                  <span className={c.diasRestantes <= 3 ? 'reportes__contratos-dias reportes__contratos-dias--pronto' : 'reportes__contratos-dias'}>
+                    {c.diasRestantes === 0 ? 'Vence hoy' : c.diasRestantes === 1 ? 'Vence mañana' : `En ${c.diasRestantes} días`}
+                    <small>{new Date(`${c.fechaFin}T00:00:00`).toLocaleDateString('es-PE')}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {porVencer.length > MAX_CONTRATOS_AVISO && (
+            <p className="reportes__contratos-vacio">y {porVencer.length - MAX_CONTRATOS_AVISO} más en Colaboradores.</p>
+          )}
+        </div>
+      </div>
       </div>
 
       {error && <p className="crud__error">{error}</p>}
