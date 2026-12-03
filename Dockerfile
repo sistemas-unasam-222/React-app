@@ -11,6 +11,9 @@ COPY . .
 # VITE_API_URL se inyecta en build-time (Railway la pasa como build arg)
 ARG VITE_API_URL=/api
 ENV VITE_API_URL=$VITE_API_URL
+# VITE_SCORECARD_API_URL también se inyecta en build-time para apuntar al backend real
+ARG VITE_SCORECARD_API_URL
+ENV VITE_SCORECARD_API_URL=$VITE_SCORECARD_API_URL
 RUN npm run build
 
 # ---- Etapa 2: servidor estático ----
