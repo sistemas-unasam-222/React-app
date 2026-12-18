@@ -18,6 +18,20 @@
 
 .reportes__campo-periodo {
   max-width: 220px;
+  min-width: 170px;
+}
+
+.reportes__periodo-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.reportes__periodo-resumen {
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+  color: var(--crud-texto-claro);
 }
 
 /* Periodo y, a su lado, los próximos contratos a vencer */
@@ -28,11 +42,33 @@
   align-items: start;
 }
 
+.reportes__contratos-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
 .reportes__contratos-titulo {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--crud-texto);
+}
+
+.reportes__enlace-tab {
+  border: none;
+  background: none;
+  padding: 2px 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--crud-azul);
+  border-radius: 6px;
+}
+
+.reportes__enlace-tab:hover {
+  background: var(--crud-azul-suave);
 }
 
 .reportes__contratos-vacio {
@@ -75,6 +111,172 @@
   color: var(--crud-rojo);
 }
 
+/* ========== BARRA DE PESTAÑAS E IMPRESIÓN / EXPORTACIÓN ========== */
+.reportes__barra-export {
+  margin-bottom: 20px;
+}
+
+.reportes__barra-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reportes__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--crud-borde);
+}
+
+.reportes__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--crud-borde);
+  background: var(--crud-panel);
+  color: var(--crud-texto-medio);
+  font-size: 0.8438rem;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.reportes__tab:hover {
+  background: var(--crud-fondo);
+  color: var(--crud-texto);
+}
+
+.reportes__tab--activo {
+  background: var(--crud-azul);
+  border-color: var(--crud-azul);
+  color: #fff;
+}
+
+.reportes__tab--activo:hover {
+  background: var(--crud-azul-oscuro);
+  color: #fff;
+}
+
+.reportes__tab-cuenta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+
+.reportes__tab--activo .reportes__tab-cuenta {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.reportes__acciones-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reportes__grupo-export {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reportes__grupo-export--todos {
+  padding-left: 16px;
+  border-left: 1px solid var(--crud-borde);
+}
+
+.reportes__grupo-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--crud-texto-claro);
+}
+
+/* ========== SUBFILTROS Y BLOQUES DE TABLAS ========== */
+.reportes__subfiltro {
+  margin-bottom: 18px;
+}
+
+.reportes__subfiltro-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.reportes__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 9px;
+  font-size: 0.8438rem;
+  font-weight: 600;
+  color: var(--crud-texto-medio);
+  cursor: pointer;
+}
+
+.reportes__check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--crud-azul);
+}
+
+.reportes__nota-inline {
+  padding-bottom: 10px;
+  font-size: 0.8125rem;
+  color: var(--crud-texto-claro);
+}
+
+.reportes__cargando {
+  margin: 12px 0;
+  color: var(--crud-texto-claro);
+  font-weight: 600;
+}
+
+.reportes__bloque-tabla {
+  margin-bottom: 18px;
+}
+
+.reportes__resumen-linea {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--crud-texto-claro);
+}
+
+.reportes__resumen-linea strong {
+  color: var(--crud-texto);
+}
+
+.reportes__celda-wrap {
+  white-space: normal !important;
+  min-width: 180px;
+  max-width: 340px;
+}
+
+.reportes__monto-ingreso {
+  color: var(--crud-verde) !important;
+  font-weight: 700;
+}
+
+.reportes__monto-egreso {
+  color: var(--crud-rojo) !important;
+  font-weight: 700;
+}
+
+/* ========== GRÁFICOS ========== */
 .reportes__graficos {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -179,5 +381,26 @@
 @media (max-width: 900px) {
   .reportes__graficos {
     grid-template-columns: 1fr;
+  }
+  .reportes__grupo-export--todos {
+    padding-left: 0;
+    border-left: none;
+    padding-top: 10px;
+    border-top: 1px solid var(--crud-borde);
+    width: 100%;
+  }
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .reportes__barra-export,
+  .reportes__subfiltro,
+  .reportes__enlace-tab {
+    display: none !important;
+  }
+  .crud__tabla-wrap {
+    max-height: none !important;
+    overflow: visible !important;
   }
 }
